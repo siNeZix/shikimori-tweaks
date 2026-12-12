@@ -19,9 +19,17 @@
     "preversion": "npm run typecheck && npm test",
     "release:patch": "npm version patch",
     "release:minor": "npm version minor",
-    "release:major": "npm version major"
+    "release:major": "npm version major",
+    "test:ui:install": "playwright install chromium",
+    "test:ui": "node -e \"console.error('UI-стенд ещё не реализован'); process.exit(1)\"",
+    "test:ui:headed": "node -e \"console.error('UI-стенд ещё не реализован'); process.exit(1)\"",
+    "test:ui:parallel": "node -e \"console.error('UI-стенд ещё не реализован'); process.exit(1)\"",
+    "test:ui:list": "node -e \"console.error('UI-стенд ещё не реализован'); process.exit(1)\"",
+    "test:ui:gallery": "node -e \"console.error('UI-стенд ещё не реализован'); process.exit(1)\"",
+    "test:ui:stand": "node -e \"console.error('UI-стенд ещё не реализован'); process.exit(1)\""
   },
   "devDependencies": {
+    "@playwright/test": "1.58.2",
     "@types/node": "^22.20.5",
     "@types/tampermonkey": "^5.0.4",
     "@vitejs/plugin-basic-ssl": "^2.3.0",

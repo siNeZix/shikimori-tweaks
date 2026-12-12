@@ -1,0 +1,8 @@
+name: UI scaffold
+on:
+  workflow_dispatch:
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo scaffold
