@@ -58,7 +58,8 @@ src/utils/page.ts        тип страницы по body.id
 src/utils/dom.ts         waitForElement, documentRoot, injectStyle
 src/utils/storage.ts     cookie shiki_tw_* + localStorage
 src/utils/timers.ts      свои setTimeout
-preview.html             локальный макет главной
+src/theme/               слой темы: color/detect/tokens/style/bridge, вход index.ts
+preview.html             локальный макет главной (+ переключатель тем)
 vite.config.ts           userscript meta, версия из package.json
 ```
 
@@ -77,6 +78,7 @@ vite.config.ts           userscript meta, версия из package.json
 - Часть узлов приходит как `.to-process` / `.unprocessed` и дорисовывается скриптами сайта. Вешать хуки и на уже готовый DOM, и на появление узлов.
 - Каркас: `header.l-top_menu-v2`, `section.l-page`, `.l-content`. Каталог: `.cc-entries` → `article.c-column.b-catalog_entry`.
 - Тема сайта: `html[data-color-mode]`.
+- Слой темы (`src/theme/`): токены `--shiki-tw-*` объявлены таблицей `#shiki-tw-tokens` под `html[data-shiki-tw-scheme]`; мост `startThemeBridge()` стартует до фич и держит маркеры `data-shiki-tw-scheme/custom/ready`. Кастомный CSS профиля может сделать страницу тёмной без смены `data-color-mode` — схему определяет слой темы по яркости фона, а не атрибут. Новые фичи со своим UI: `markThemeRoot()` на корень, `injectThemedStyle`, цвета только из `var(--shiki-tw-*, fallback)`.
 - Пользователь в `body[data-user]` — JSON. Гостевые снимки с `"id":null` не считать единственным состоянием.
 
 ## Жёсткие правила

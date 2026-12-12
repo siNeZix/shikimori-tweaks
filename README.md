@@ -47,6 +47,14 @@ HTML-снимки реальных страниц для отладки держ
 | `npm run preview` | Превью production-сборки |
 | `npm run release:patch\|minor\|major` | typecheck + test → bump версии, коммит и тег `vX.Y.Z` |
 
+## Совместимость с кастомным CSS и темами Шикимори
+
+Слой темы (`src/theme/`) подстраивает оформление твикера под штатную тему сайта и под кастомный CSS профиля (темы вроде Material Dark): панель настроек и будущие фичи берут цвета и шрифты из токенов `--shiki-tw-*`, а не выбирают палитру по `html[data-color-mode]`. Мост (`startThemeBridge` в `src/theme/bridge.ts`) запускается до фич, ставит маркеры `data-shiki-tw-scheme` / `data-shiki-tw-custom` / `data-shiki-tw-ready` на `<html>` и таблицу токенов `#shiki-tw-tokens`, пересчитывает их при появлении `<head>`, позднем `@import`, смене `data-color-mode` и переходе Turbolinks.
+
+Фичи со своим UI: корень помечают `markThemeRoot()` (класс `shiki-tw-root`), стили вставляют через `injectThemedStyle`, а свои цвета берут только из `var(--shiki-tw-*, <fallback>)`. Правило — в `AGENTS.md`, раздел про слой темы.
+
+Проверка без живого профиля: переключатель «Тема preview» в начале `preview.html` (режимы «Светлая», «Тёмная», «Кастомная тёмная»).
+
 ## Архитектура
 
 ```
@@ -59,6 +67,7 @@ src/
 
 - `run-at: document-start`. На этом этапе `<head>`/`<body>` ещё нет: стили вешаются в `document.head ?? document.documentElement`.
 - Фичи изолированы: ошибка одной не роняет остальные.
+- Слой темы стартует до фич: `startThemeBridge()` в `main.ts`, см. раздел «Совместимость с кастомным CSS и темами Шикимори».
 - Страница определяется по `body.id`: `dashboards_show`, `animes_collection_index`, `animes_show`.
 - Match: `https://shikimori.io/*`.
 
