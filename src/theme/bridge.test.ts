@@ -7,6 +7,7 @@ import {
   startThemeBridge,
   stopThemeBridgeForTests,
 } from "./bridge";
+import { settingsPanel } from "@/features/settings-panel";
 import { useCleanDom } from "@/test/helpers";
 
 useCleanDom();
@@ -146,5 +147,64 @@ describe("ошибки и стоп", () => {
     startThemeBridge();
     expect(document.querySelectorAll("#shiki-tw-tokens")).toHaveLength(1);
     expect(getAppearance().scheme).toBe("light");
+  });
+});
+
+function mountFooterChrome(): void {
+  document.body.innerHTML = `
+    <footer class="l-footer">
+      <div class="links">
+        <a href="/terms">Соглашение</a>
+      </div>
+      <div class="copyright">&copy; shikimori.io</div>
+    </footer>`;
+}
+
+describe("мост и панель вместе", () => {
+  it("мост_и_панель_на_кастомной_тёмной_странице_дают_scheme_dark", async () => {
+    mountFooterChrome();
+    document.documentElement.setAttribute("data-color-mode", "light");
+    document.body.style.backgroundColor = "rgb(18, 18, 18)";
+    document.body.style.color = "rgb(238, 238, 238)";
+    const style = document.createElement("style");
+    style.textContent =
+      '@import url("https://example.invalid/x.css"); :root { --user-background: none; }';
+    document.head.appendChild(style);
+
+    startThemeBridge();
+    await settingsPanel.run();
+
+    expect(
+      document.documentElement.getAttribute("data-shiki-tw-scheme"),
+    ).toBe("dark");
+    expect(
+      document.documentElement.getAttribute("data-shiki-tw-custom"),
+    ).toBe("present");
+    expect(document.getElementById("shiki-tw-tokens")).toBeTruthy();
+    const root = document.getElementById("shikimori-tweaks-settings");
+    expect(root?.classList.contains("shiki-tw-root")).toBe(true);
+    const panelCss =
+      document.getElementById("shikimori-tweaks-settings-style")?.textContent ??
+      "";
+    expect(panelCss).not.toContain("data-color-mode");
+  });
+
+  it("после_turbolinks_load_маркеры_темы_сохраняются", async () => {
+    mountFooterChrome();
+    setLightBody();
+    startThemeBridge();
+    await settingsPanel.run();
+    expect(
+      document.documentElement.getAttribute("data-shiki-tw-scheme"),
+    ).toBeTruthy();
+
+    document.dispatchEvent(new Event("turbolinks:load"));
+
+    expect(
+      document.documentElement.getAttribute("data-shiki-tw-scheme"),
+    ).toBeTruthy();
+    expect(
+      document.documentElement.getAttribute("data-shiki-tw-ready"),
+    ).toBe("1");
   });
 });
