@@ -39,6 +39,12 @@ export function documentRoot(): HTMLElement {
   return document.head ?? document.documentElement;
 }
 
+/** Перенести <style> в конец <head> (или <html>), не создавая head/body. */
+export function moveStyleToEnd(style: HTMLStyleElement): void {
+  if (!style.isConnected) return;
+  documentRoot().appendChild(style);
+}
+
 /** Вставить CSS в страницу один раз (при том же id — обновить содержимое). */
 export function injectStyle(css: string, id?: string): HTMLStyleElement {
   if (id) {
