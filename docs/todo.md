@@ -876,7 +876,8 @@ export default class GalleryReporter implements Reporter {
 
 ## Этап 5. Playwright config, воркеры, globalSetup
 
-- [ ] Готово
+- [x] Готово
+Решение (этап 5): build-userscript.mjs на Windows спавнит npm через shell, иначе spawnSync npm ENOENT не находит npm.cmd.
 
 Параллельно: нет.
 

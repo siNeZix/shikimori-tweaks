@@ -38,7 +38,11 @@ function needsBuild() {
 }
 
 if (needsBuild()) {
-  execFileSync("npm", ["run", "build"], { cwd: repoRoot, stdio: "inherit" });
+  execFileSync("npm", ["run", "build"], {
+    cwd: repoRoot,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
 }
 
 if (!existsSync(distPath)) {
