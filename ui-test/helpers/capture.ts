@@ -38,12 +38,12 @@ export async function settle(page: Page): Promise<void> {
   });
 }
 
-const PROJECTS: Record<string, true> = { desktop: true, mobile: true };
+const PROJECTS = new Set(["desktop", "mobile"]);
 
 export async function capture(page: Page, name: string, projectName?: string, mode?: CaptureMode): Promise<string> {
   const fileName = shotFileName(name);
   const project = projectName ?? "desktop";
-  if (!PROJECTS[project]) {
+  if (!PROJECTS.has(project)) {
     throw new Error("Неизвестный проект скриншота");
   }
   const env = loadUiTestEnv();

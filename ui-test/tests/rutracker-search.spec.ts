@@ -2,7 +2,7 @@
 import { test, expect } from "../helpers/fixtures";
 import { openFixture } from "../helpers/network";
 import { RUTRACKER_ICON, expectNoRutrackerIcon, waitForRutrackerIcon } from "../helpers/rutracker";
-import { openSettings, toggleSetting, waitForSettingsTrigger, SETTINGS_PANEL } from "../helpers/settings";
+import { closeSettings, openSettings, toggleSetting, waitForSettingsTrigger, SETTINGS_PANEL } from "../helpers/settings";
 import { seedSettings } from "../helpers/storage";
 
 const ANIME = "/animes/61316-re-zero-kara-hajimeru-isekai-seikatsu-4th-season";
@@ -29,14 +29,13 @@ test("anime light: иконка видна, alt=Rutracker", async ({ standPage, 
 test("клик по иконке открывает tracker.php без сети", async ({ standPage, networkLog }) => {
   await openFixture(standPage, { path: ANIME });
   await waitForRutrackerIcon(standPage);
+  const beforeClick = networkLog.length;
   await standPage.locator(RUTRACKER_ICON).click();
   const opened = await standPage.evaluate(() => (window as unknown as { __uitestOpened?: string }).__uitestOpened ?? "");
   expect(opened).toContain("https://rutracker.org/forum/tracker.php?nm=");
   expect(opened).toContain(encodeURIComponent("Re:Zero kara Hajimeru Isekai Seikatsu 4th Season"));
-  const leaked = networkLog
-    .filter((entry) => entry.url.includes("rutracker.org"))
-    .filter((entry) => entry.action !== "abort");
-  expect(leaked).toEqual([]);
+  const afterClick = networkLog.slice(beforeClick);
+  expect(afterClick.filter((entry) => entry.url.includes("rutracker.org"))).toEqual([]);
 });
 
 test("выключенный тумблер: иконки нет после перезагрузки", async ({ standPage, shot }) => {
@@ -44,8 +43,12 @@ test("выключенный тумблер: иконки нет после пе
   await waitForRutrackerIcon(standPage);
   await openSettings(standPage);
   await toggleSetting(standPage, "Поиск на Rutracker");
-  await expect(standPage.locator(TOGGLE)).not.toBeVisible().catch(() => {});
-  await standPage.waitForLoadState("domcontentloaded").catch(() => {});
+  await expect(standPage.locator(TOGGLE)).not.toBeChecked();
+  await standPage.reload({ waitUntil: "domcontentloaded" });
+  await waitForSettingsTrigger(standPage);
+  await openSettings(standPage);
+  await expect(standPage.locator(TOGGLE)).not.toBeChecked();
+  await closeSettings(standPage);
   await expectNoRutrackerIcon(standPage);
   await shot("33-anime-rutracker-disabled");
 });

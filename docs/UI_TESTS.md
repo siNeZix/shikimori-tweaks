@@ -52,7 +52,7 @@ npm run test:ui:install
 ## 6. Параллельность и env
 
 - Проекты: `desktop` (1440x900) и `mobile` (Pixel 7). Спеки идут параллельно (`fullyParallel`, `test.describe.configure({ mode: "parallel" })`).
-- `UI_TEST_WORKERS` — число воркеров; по умолчанию `min(8, ceil(cores/2))`, но не меньше 1.
+- `UI_TEST_WORKERS` — число воркеров; по умолчанию `max(2, min(8, cores))`, в CI — 2.
 - `UI_TEST_STAND_PORT` — порт HTTP-стенда (по умолчанию 18733).
 - `UI_TEST_HEADED=1` — видимый браузер (через `test:ui:headed`).
 - Каждый тест — свой изолированный BrowserContext: сеть, init-скрипты и storage не текут между тестами.

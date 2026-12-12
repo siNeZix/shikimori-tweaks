@@ -21,11 +21,11 @@ export const test = base.extend<UiFixtures>({
   standPage: async ({ browser, networkLog }, use) => {
     const env = loadUiTestEnv();
     const context = await browser.newContext();
-    await installNetworkLock(context, { fixturesDir: env.fixturesDir, log: networkLog });
-    await injectUserscript(context, env.userscriptPath);
-    const page = await context.newPage();
-    await page.goto("about:blank");
     try {
+      await installNetworkLock(context, { fixturesDir: env.fixturesDir, log: networkLog });
+      await injectUserscript(context, env.userscriptPath);
+      const page = await context.newPage();
+      await page.goto("about:blank");
       await use(page);
     } finally {
       await context.close();

@@ -10,9 +10,12 @@ export async function waitForRutrackerIcon(page: Page): Promise<void> {
   });
 }
 
+export const RUTRACKER_HEADER_ICON = `section.l-page header.head ${RUTRACKER_ICON}`;
+
 export async function expectNoRutrackerIcon(page: Page): Promise<void> {
-  await page.waitForTimeout(1000);
-  const count = await page.locator(RUTRACKER_ICON).count();
+  const { SETTINGS_TRIGGER } = await import("./settings");
+  await page.waitForSelector(SETTINGS_TRIGGER, { state: "visible", timeout: 15_000 });
+  const count = await page.locator(RUTRACKER_HEADER_ICON).count();
   if (count !== 0) {
     throw new Error("Иконка Rutracker не должна быть на странице");
   }

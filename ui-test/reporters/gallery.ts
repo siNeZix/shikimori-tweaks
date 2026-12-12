@@ -1,5 +1,5 @@
 // Репортер галереи Playwright: собирает index.html из PNG после прогона.
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Reporter } from "@playwright/test/reporter";
 import { loadUiTestEnv } from "../env";
@@ -61,7 +61,12 @@ export function findGalleryProblems(screenshotsDir: string): string[] {
     for (const project of ["desktop", "mobile"] as const) {
       const filePath = path.join(screenshotsDir, project, `${name}.png`);
       if (!existsSync(filePath)) {
-        problems.push(`${project}/${name}.png`);
+        problems.push(`нет файла: ${project}/${name}.png`);
+      } else {
+        const stat = statSync(filePath);
+        if (!stat.isFile() || stat.size <= 1000) {
+          problems.push(`файл пуст или мал: ${project}/${name}.png`);
+        }
       }
     }
   }
@@ -69,24 +74,20 @@ export function findGalleryProblems(screenshotsDir: string): string[] {
 }
 
 export default class GalleryReporter implements Reporter {
-  onEnd(): void {
+  async onEnd(): Promise<{ status: "failed" } | undefined> {
     const env = loadUiTestEnv();
     writeGallery(env.screenshotsDir);
+    // Полноту каталога требуем только у полного прогона: частичный запуск
+    // одного спека по построению не даёт все кадры. run.mjs делает ту же
+    // проверку результатом процесса для npm-скриптов.
+    const isFilteredRun = process.argv.some((arg) => arg.endsWith(".spec.ts")) || process.argv.includes("--list");
+    if (isFilteredRun) return undefined;
     const problems = findGalleryProblems(env.screenshotsDir);
     if (problems.length > 0) {
       console.error("Неполная галерея UI:");
-      for (const problem of problems) console.error(`  нет файла: ${problem}`);
-      process.exitCode = 1;
+      for (const problem of problems) console.error(`  ${problem}`);
+      return { status: "failed" };
     }
+    return undefined;
   }
-}
-
-// Используется rebuild-скриптом: список PNG по проектам.
-export function listPngNames(screenshotsDir: string, project: string): string[] {
-  const dir = path.join(screenshotsDir, project);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((f) => f.endsWith(".png"))
-    .map((f) => f.slice(0, -4))
-    .sort();
 }

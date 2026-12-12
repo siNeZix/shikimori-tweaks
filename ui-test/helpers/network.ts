@@ -93,8 +93,8 @@ export async function openFixture(
   page: Page,
   input: { path: string; theme?: "light" | "dark" },
 ): Promise<void> {
-  const suffix = input.theme === "dark" ? "?color=dark" : "";
-  const url = `https://shikimori.io${input.path}${suffix}`;
-  await page.goto(url, { waitUntil: "domcontentloaded" });
+  const standUrl = new URL(input.path, "https://shikimori.io");
+  if (input.theme === "dark") standUrl.searchParams.set("color", "dark");
+  await page.goto(standUrl.toString(), { waitUntil: "domcontentloaded" });
   await page.waitForSelector("body", { state: "attached" });
 }

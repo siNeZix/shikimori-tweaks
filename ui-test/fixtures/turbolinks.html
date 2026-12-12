@@ -25,7 +25,7 @@ document.getElementById("uitest-go-anime").addEventListener("click", function ()
   document.body.id = "animes_show";
   document.body.className = "p-animes p-animes-show";
   document.querySelector(".l-content").innerHTML = '<header class="head"><h1>Ре:Зеро. Жизнь с нуля в альтернативном мире <span class="b-separator inline">/</span> Re:Zero kara Hajimeru Isekai Seikatsu 4th Season</h1><div class="b-breadcrumbs">Аниме / Сериалы</div></header><p>После перехода.</p>';
-  document.dispatchEvent(new Event("turbolinks:load"));
+  document.documentElement.dispatchEvent(new CustomEvent("turbolinks:load", { bubbles: true, detail: { url: animePath } }));
 });
 </script>
 </body>

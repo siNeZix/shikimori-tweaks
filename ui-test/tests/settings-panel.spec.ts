@@ -59,6 +59,7 @@ test("поиск без совпадений: Ничего не найдено",
 
 test("home dark: панель в тёмной теме", async ({ standPage, shot }) => {
   await openFixture(standPage, { path: "/", theme: "dark" });
+  await expect(standPage.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await waitForSettingsTrigger(standPage);
   await openSettings(standPage);
   await expect(standPage.locator(TITLE)).toBeVisible();
@@ -91,6 +92,7 @@ test("anime: панель на странице аниме", async ({ standPage,
 
 test("anime dark: панель в тёмной теме", async ({ standPage, shot }) => {
   await openFixture(standPage, { path: "/animes/61316-re-zero-kara-hajimeru-isekai-seikatsu-4th-season", theme: "dark" });
+  await expect(standPage.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await waitForSettingsTrigger(standPage);
   await openSettings(standPage);
   await expect(standPage.locator(TITLE)).toBeVisible();

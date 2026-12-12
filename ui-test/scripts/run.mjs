@@ -36,7 +36,10 @@ const result = spawnSync("npx", ["playwright", ...pwArgs], {
 let exitCode = result.status ?? 1;
 
 const isListOnly = pwArgs.includes("--list");
-if (exitCode === 0 && !isListOnly) {
+// Полноту галереи проверяем только для полного прогона: частичный запуск
+// одного спека по построению не может дать все кадры каталога.
+const isFilteredRun = pwArgs.some((arg) => arg.endsWith(".spec.ts"));
+if (exitCode === 0 && !isListOnly && !isFilteredRun) {
   const assertScript = path.join(repoRoot, "ui-test", "scripts", "assert-gallery.mjs");
   const assertResult = spawnSync(process.execPath, [assertScript], {
     cwd: repoRoot,
