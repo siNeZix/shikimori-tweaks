@@ -19,9 +19,17 @@
     "preversion": "npm run typecheck && npm test",
     "release:patch": "npm version patch",
     "release:minor": "npm version minor",
-    "release:major": "npm version major"
+    "release:major": "npm version major",
+    "test:ui:install": "playwright install chromium",
+    "test:ui": "node ui-test/scripts/run.mjs",
+    "test:ui:headed": "node ui-test/scripts/run.mjs --headed",
+    "test:ui:parallel": "node ui-test/scripts/run.mjs --workers 8",
+    "test:ui:list": "playwright test -c ui-test/playwright.config.ts --list",
+    "test:ui:gallery": "node ui-test/scripts/rebuild-gallery.mjs",
+    "test:ui:stand": "node ui-test/stand/server.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.58.2",
     "@types/node": "^22.20.5",
     "@types/tampermonkey": "^5.0.4",
     "@vitejs/plugin-basic-ssl": "^2.3.0",

@@ -1,0 +1,16 @@
+/* Фикстура UI-стенда: минимальная вёрстка, похожая на каркас shikimori.io. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #fff; color: #222; }
+a { color: #176093; }
+header.l-top_menu-v2 { padding: 12px 16px; background: #e8ebef; border-bottom: 1px solid #d8dde4; font-weight: 700; }
+section.l-page { max-width: 960px; margin: 0 auto; padding: 16px; }
+.l-content { min-height: 320px; }
+footer.l-footer { padding: 16px; border-top: 1px solid #d8dde4; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+footer.l-footer .links { display: flex; gap: 12px; }
+.cc-entries { display: grid; gap: 12px; }
+.b-catalog_entry { border: 1px solid #d8dde4; padding: 12px; }
+header.head h1 { font-size: 22px; }
+html[data-color-mode="dark"] body, html[data-color-mode="dark"] { background: #1c2126; color: #e6eaee; }
+html[data-color-mode="dark"] header.l-top_menu-v2 { background: #24292e; border-bottom-color: #3f474f; }
+html[data-color-mode="dark"] footer.l-footer { border-top-color: #3f474f; }
+html[data-color-mode="dark"] a { color: #7eb6e0; }
