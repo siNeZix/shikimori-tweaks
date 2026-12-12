@@ -2,6 +2,7 @@
 import { test as base, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { loadUiTestEnv } from "../env";
+import { capture, settle } from "./capture";
 import { injectUserscript, installNetworkLock, type StandRequestLog } from "./network";
 
 export type ShotFn = (name: string) => Promise<void>;
@@ -30,9 +31,10 @@ export const test = base.extend<UiFixtures>({
       await context.close();
     }
   },
-  shot: async ({}, use) => {
-    const shot: ShotFn = async () => {
-      throw new Error("capture ещё не реализован");
+  shot: async ({ standPage }, use, testInfo) => {
+    const shot: ShotFn = async (name: string) => {
+      await settle(standPage);
+      await capture(standPage, name, testInfo.project.name);
     };
     await use(shot);
   },

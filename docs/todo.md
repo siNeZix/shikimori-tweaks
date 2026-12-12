@@ -706,7 +706,7 @@ export type UiFixtures = {
 
 ### Задача 4.0. Сигнатуры capture
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: нет.
 
@@ -735,7 +735,7 @@ export async function capture(
 
 ### Задача 4.1. Навигация и действия панели / rutracker
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: да, с задачей 4.2, после 4.0.
 
@@ -783,7 +783,7 @@ export async function clickTurbolinksAnime(page: Page): Promise<void>;
 
 ### Задача 4.2. Capture, settle, имена файлов
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: да, с задачей 4.1, после 4.0.
 
@@ -821,7 +821,7 @@ export function defaultCaptureMode(name: string): CaptureMode;
 
 ### Задача 4.3. Галерея HTML
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: нет, после 4.2.
 
