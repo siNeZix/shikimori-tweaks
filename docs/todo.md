@@ -1114,7 +1114,8 @@ export default class GalleryReporter implements Reporter {
 
 ## Этап 7. Проверка полноты галереи в прогоне
 
-- [ ] Готово
+- [x] Готово
+Решение (этап 7): process.exitCode репортера Playwright перезаписывает, поэтому полноту галереи после прогона проверяет run.mjs через assert-gallery.mjs и ставит exit 1 при дыре. test:ui идёт через run.mjs.
 
 Параллельно: нет.
 

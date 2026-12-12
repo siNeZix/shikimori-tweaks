@@ -33,4 +33,18 @@ const result = spawnSync("npx", ["playwright", ...pwArgs], {
   stdio: "inherit",
   shell: process.platform === "win32",
 });
-process.exitCode = result.status ?? 1;
+let exitCode = result.status ?? 1;
+
+const isListOnly = pwArgs.includes("--list");
+if (exitCode === 0 && !isListOnly) {
+  const assertScript = path.join(repoRoot, "ui-test", "scripts", "assert-gallery.mjs");
+  const assertResult = spawnSync(process.execPath, [assertScript], {
+    cwd: repoRoot,
+    env,
+    stdio: "inherit",
+  });
+  if ((assertResult.status ?? 1) !== 0) {
+    exitCode = 1;
+  }
+}
+process.exitCode = exitCode;

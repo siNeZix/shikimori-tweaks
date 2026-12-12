@@ -55,13 +55,28 @@ export function writeGallery(screenshotsDir: string): string {
   return galleryPath;
 }
 
+export function findGalleryProblems(screenshotsDir: string): string[] {
+  const problems: string[] = [];
+  for (const name of UI_SHOT_NAMES) {
+    for (const project of ["desktop", "mobile"] as const) {
+      const filePath = path.join(screenshotsDir, project, `${name}.png`);
+      if (!existsSync(filePath)) {
+        problems.push(`${project}/${name}.png`);
+      }
+    }
+  }
+  return problems;
+}
+
 export default class GalleryReporter implements Reporter {
   onEnd(): void {
-    try {
-      const env = loadUiTestEnv();
-      writeGallery(env.screenshotsDir);
-    } catch {
-      // Галерея не должна ронять прогон до проверки полноты каталога.
+    const env = loadUiTestEnv();
+    writeGallery(env.screenshotsDir);
+    const problems = findGalleryProblems(env.screenshotsDir);
+    if (problems.length > 0) {
+      console.error("Неполная галерея UI:");
+      for (const problem of problems) console.error(`  нет файла: ${problem}`);
+      process.exitCode = 1;
     }
   }
 }
