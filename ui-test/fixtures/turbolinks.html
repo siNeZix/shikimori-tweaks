@@ -1,1 +1,32 @@
-/* Каркас фикстуры UI-стенда. */
+<!doctype html>
+<html lang="ru" data-color-mode="light">
+<head>
+<meta charset="utf-8">
+<title>UI-test fixture</title>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body id="dashboards_show" class="p-dashboards p-dashboards-show" data-user='{"id":null}'>
+  <header class="l-top_menu-v2">Шикимори</header>
+  <section class="l-page">
+    <div class="l-content">
+      <h1>Главная</h1>
+      <p>Фикстура главной страницы UI-стенда.</p>
+      <p><button id="uitest-go-anime" type="button">Открыть аниме</button></p>
+    </div>
+  </section>
+  <footer class="l-footer">
+    <div class="copyright">© UI-test</div>
+    <div class="links"><span><a href="#">Соглашение</a></span><span><a href="#">Для правообладателей</a></span><span><a href="#">Карта сайта</a></span></div>
+  </footer>
+<script>
+document.getElementById("uitest-go-anime").addEventListener("click", function () {
+  var animePath = "/animes/61316-re-zero-kara-hajimeru-isekai-seikatsu-4th-season";
+  history.pushState(null, "", animePath);
+  document.body.id = "animes_show";
+  document.body.className = "p-animes p-animes-show";
+  document.querySelector(".l-content").innerHTML = '<header class="head"><h1>Ре:Зеро. Жизнь с нуля в альтернативном мире <span class="b-separator inline">/</span> Re:Zero kara Hajimeru Isekai Seikatsu 4th Season</h1><div class="b-breadcrumbs">Аниме / Сериалы</div></header><p>После перехода.</p>';
+  document.dispatchEvent(new Event("turbolinks:load"));
+});
+</script>
+</body>
+</html>

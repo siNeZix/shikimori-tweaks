@@ -356,7 +356,7 @@ export function assertCatalog(shots?: readonly UiShot[]): void;
 
 ### Задача 2.0. Контракт фикстур
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: нет. Сделать до задач 2.1–2.2.
 
@@ -408,7 +408,7 @@ export function fixtureForPath(urlPath: string): FixtureRoute | null;
 
 ### Задача 2.1. HTML и CSS фикстур
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: да, с задачей 2.2, после 2.0.
 
@@ -459,7 +459,7 @@ export function fixtureForPath(urlPath: string): FixtureRoute | null;
 
 ### Задача 2.2. HTTP-стенд и таблица маршрутов
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: да, с задачей 2.1, после 2.0.
 
@@ -504,7 +504,8 @@ node ui-test/stand/server.mjs
 
 ### Задача 2.3. Скрипт ручного стенда
 
-- [ ] Готово
+- [x] Готово
+Решение (этап 2, задача 2.2): тесты сервера ходят через node:http, не глобальный fetch: happy-dom перехватывает fetch и запросы не доходят до loopback.
 
 Параллельно: нет, после 2.1 и 2.2.
 

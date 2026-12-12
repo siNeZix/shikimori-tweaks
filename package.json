@@ -26,7 +26,7 @@
     "test:ui:parallel": "node -e \"console.error('UI-стенд ещё не реализован'); process.exit(1)\"",
     "test:ui:list": "node -e \"console.error('UI-стенд ещё не реализован'); process.exit(1)\"",
     "test:ui:gallery": "node -e \"console.error('UI-стенд ещё не реализован'); process.exit(1)\"",
-    "test:ui:stand": "node -e \"console.error('UI-стенд ещё не реализован'); process.exit(1)\""
+    "test:ui:stand": "node ui-test/stand/server.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
