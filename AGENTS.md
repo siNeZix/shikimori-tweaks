@@ -1,0 +1,122 @@
+# Shikimori Tweaks: инструкция агента
+
+## Что это
+
+Userscript-твикер для [shikimori.io](https://shikimori.io/): улучшения интерфейса и UX через Tampermonkey / Violentmonkey.
+
+Сборка: Vite + TypeScript + `vite-plugin-monkey`. Готовый файл: `dist/shikimori-tweaks.user.js`.
+
+Идентификатор в менеджере — пара `@name` + `@namespace`:
+
+- `@name`: `Shikimori Tweaks`
+- `@namespace`: `shikimori-tweaks`
+
+После первого релиза их не менять: иначе у людей появится второй скрипт вместо обновления.
+
+## Вдохновение
+
+Можно и нужно опираться на соседний проект `X:\Develop\projects\vvsu-tweaks`.
+
+Брать оттуда:
+
+- раскладку `src/main.ts` → `features/` → `settings/` → `utils/`
+- контракт `Feature { id, name, hosts?, run }` и изоляцию ошибок
+- `document-start`, `documentRoot()`, ожидание DOM, свои таймеры
+- хранилище без `GM_*` (`grant: none`)
+- панель настроек, тумблеры, группы UI
+- `npm run check`, сверку версии, CI на тег `v*`, публикацию на THUB
+- `.gitignore` для `refs/`, локальный `preview.html`
+
+Не копировать домен ВВГУ, хосты `*.vvsu.ru`, cookie `.vvsu.ru`, фичи кабинета/OpenID, автора и URL того репозитория. Переносить только паттерны, адаптируя их к разметке Шикимори.
+
+## С чего начинать
+
+1. Прочитать этот файл и `README.md`.
+2. Посмотреть текущий код в `src/`.
+3. Перед правкой вёрстки открыть снимки в `refs/`. Если нужной страницы нет — скачать HTML с живого `https://shikimori.io/...` и положить туда же.
+4. Если нужна архитектурная опора — открыть соответствующий файл в `vvsu-tweaks`, не весь репозиторий целиком.
+
+Снимки сейчас:
+
+| Файл | URL | `body.id` | Тип страницы |
+| --- | --- | --- | --- |
+| `refs/home.html` | `https://shikimori.io/` | `dashboards_show` | `home` |
+| `refs/animes.html` | `https://shikimori.io/animes` | `animes_collection_index` | `animes` |
+| `refs/anime-re-zero-4th-season.html` | карточка Re:Zero 4 | `animes_show` | `anime` |
+
+`refs/` в `.gitignore`. Снимки не коммитить: там CSRF-токены и чужой HTML.
+
+## Карта кода
+
+```
+src/main.ts              bootstrap: хост → ожидание body → features
+src/features/index.ts    реестр фич, фильтр hosts/pages, изоляция ошибок
+src/features/types.ts    контракт Feature
+src/settings/store.ts    флаги фич; пока ключей нет
+src/utils/host.ts        shikimori.io и локальный preview
+src/utils/page.ts        тип страницы по body.id
+src/utils/dom.ts         waitForElement, documentRoot, injectStyle
+src/utils/storage.ts     cookie shiki_tw_* + localStorage
+src/utils/timers.ts      свои setTimeout
+preview.html             локальный макет главной
+vite.config.ts           userscript meta, версия из package.json
+```
+
+Новая фича:
+
+1. `src/features/<id>.ts`, экспорт `Feature`.
+2. Регистрация в `src/features/index.ts`.
+3. Если нужен тумблер — ключ в `src/settings/store.ts`. Когда ключи появятся, `SETTING_KEYS` лучше снова сделать `as const`.
+4. Тест рядом: `src/features/<id>.test.ts`.
+5. При необходимости расширить `detectPage()` новым `body.id`.
+
+## Сайт
+
+- Рабочий хост: только `https://shikimori.io/*`. Старые домены в `@match` не добавлять без просьбы.
+- Страницы серверные, дальше живут через Turbolinks: `turbolinks:load` / смена `body` без полной перезагрузки скрипта. Фича, которая вешает UI на разметку, должна переживать переход.
+- Часть узлов приходит как `.to-process` / `.unprocessed` и дорисовывается скриптами сайта. Вешать хуки и на уже готовый DOM, и на появление узлов.
+- Каркас: `header.l-top_menu-v2`, `section.l-page`, `.l-content`. Каталог: `.cc-entries` → `article.c-column.b-catalog_entry`.
+- Тема сайта: `html[data-color-mode]`.
+- Пользователь в `body[data-user]` — JSON. Гостевые снимки с `"id":null` не считать единственным состоянием.
+
+## Жёсткие правила
+
+- Менять только то, о чём просили. Не раздувать зависимости и абстракции.
+- Версия одна: `package.json`. Сборка подставляет её в `@version`. Не править версию руками в `dist/`.
+- `@grant none`, пока хватает DOM/cookie/`localStorage`. `GM_*` добавлять только если без них нельзя, и перечислить ровно использованные гранты.
+- `@run-at document-start`. На этом этапе `document.head` может быть `null`. Стили и оверлеи — через `documentRoot()`. Не создавать `<head>`/`<body>` вручную.
+- `@noframes`, `@match` узкий.
+- Ошибка одной фичи не должна ронять остальные и страницу.
+- Не логировать cookies, CSRF, `data-user`, токены. `TMH_API_KEY` не печатать, не коммитить, не класть в URL и в чат.
+- Скрипт не должен слать данные на сторону и читать чужие секреты.
+- Dev-сервер: HTTPS `127.0.0.1:5173`. Не открывать его в сеть без просьбы.
+- Не гасить чужие процессы и не занимать порт 5173, если пользователь уже держит `npm run dev`.
+- Коммитить только по явной просьбе. В индекс не класть `refs/`, `dist/`, `node_modules/`, секреты.
+
+## Проверка
+
+После изменения кода:
+
+```bash
+npm run check
+```
+
+Это typecheck, тесты, production-сборка и сверка `@version` в `dist/shikimori-tweaks.user.js` с `package.json`.
+
+Для ручной проверки:
+
+1. `npm run dev`
+2. Установить `https://127.0.0.1:5173/__vite-plugin-monkey.install.user.js`
+3. Открыть живые страницы из `@match` и `preview.html`
+
+Если менялась вёрстка или селекторы — сверить с `refs/` и с живой страницей.
+
+## Релиз и хаб
+
+Публикация — только когда просят. Версия на хабе должна быть выше текущей.
+
+Локально: `node` helper из скилла Tampermonkey, файл `dist/shikimori-tweaks.user.js`.
+
+Если есть git-тег `v*` и workflow — релиз идёт через CI, секрет репозитория `TMH_API_KEY`. Не дублировать ручной POST.
+
+Правила хаба перед записью: `https://thub.szxx.dad/api/v1/agent` и `https://thub.szxx.dad/llms.txt`.
