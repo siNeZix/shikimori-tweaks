@@ -8,6 +8,7 @@ import {
   tokensToCss,
 } from "./tokens";
 import { useCleanDom } from "@/test/helpers";
+import { contrastRatio, parseCssColor } from "./color";
 import type { PagePaint } from "./detect";
 
 useCleanDom();
@@ -66,6 +67,33 @@ describe("buildThemeTokens", () => {
     });
     expect(usedFallbackPalette).toBe(true);
     expect(tokens).toEqual(fallbackTokens("light"));
+  });
+
+  it("buildThemeTokens_производный_muted_читается_на_bg_soft_head", () => {
+    // Самый слабый текст, проходящий 4.5 на белом (gray 118):
+    // прежний mix 0.55 давал muted с контрастом ~2 на поверхностях.
+    const { tokens } = buildThemeTokens("light", {
+      ...EMPTY_PAINT,
+      background: { r: 255, g: 255, b: 255, a: 1 },
+      text: { r: 118, g: 118, b: 118, a: 1 },
+    });
+    const muted = parseCssColor(tokens["--shiki-tw-muted"]);
+    expect(muted).not.toBeNull();
+    for (const name of ["--shiki-tw-bg", "--shiki-tw-bg-soft", "--shiki-tw-head"] as const) {
+      const surface = parseCssColor(tokens[name]);
+      expect(surface).not.toBeNull();
+      expect(contrastRatio(muted!, surface!)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("buildThemeTokens_текст_нечитаемый_на_soft_возвращает_запас", () => {
+    // Текст проходит 4.5 на bg, но не на производном bg-soft/head.
+    const { usedFallbackPalette } = buildThemeTokens("light", {
+      ...EMPTY_PAINT,
+      background: { r: 255, g: 255, b: 255, a: 1 },
+      text: { r: 130, g: 130, b: 130, a: 1 },
+    });
+    expect(usedFallbackPalette).toBe(true);
   });
 
   it("buildThemeTokens_пустой_paint_оставляет_запас", () => {

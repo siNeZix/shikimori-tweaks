@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { settingsPanel } from "./settings-panel";
+import { LIGHT_FALLBACK_TOKENS_FOR_TEST } from "@/theme/tokens";
 import { useCleanDom } from "@/test/helpers";
 
 useCleanDom();
@@ -98,6 +99,32 @@ describe("settings-panel", () => {
     expect(css).toContain("--shiki-tw-bg");
     expect(css).toContain("--shiki-tw-text");
     expect(css).not.toContain("data-color-mode");
+  });
+
+  it("каждый var(--shiki-tw-*) в панели несёт светлый fallback", async () => {
+    mountSiteChrome();
+    await settingsPanel.run();
+    const css =
+      document.getElementById("shikimori-tweaks-settings-style")?.textContent ??
+      "";
+    const usages = css.matchAll(
+      /var\((--shiki-tw-[a-z0-9-]+)(?:,\s*((?:[^()]|\([^()]*\)) *))?\)/g,
+    );
+    const localFallbacks: Record<string, string> = {
+      "--shiki-tw-row-h": "2.15rem",
+    };
+    const bad: string[] = [];
+    for (const [, name, fallback] of usages) {
+      const expected =
+        localFallbacks[name] ??
+        LIGHT_FALLBACK_TOKENS_FOR_TEST[
+          name as keyof typeof LIGHT_FALLBACK_TOKENS_FOR_TEST
+        ];
+      if (!fallback || fallback.trim() !== expected) {
+        bad.push(`${name} => ${fallback ?? "(none)"} != ${expected}`);
+      }
+    }
+    expect(bad).toEqual([]);
   });
 
   it("стиль панели содержит isolation и html.shiki-tw-force", async () => {

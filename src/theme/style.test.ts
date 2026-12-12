@@ -41,6 +41,23 @@ describe("moveStyleToEnd", () => {
   });
 });
 
+describe("isolationCss", () => {
+  it("isolationCss_force_не_красит_фон_кнопок_и_ссылок", () => {
+    const css = isolationCss("#root");
+    const buttonRule =
+      css.match(/html\.shiki-tw-force #root button,[^}]+}/)?.[0] ?? "";
+    expect(buttonRule).toContain("color:");
+    expect(buttonRule).not.toContain("background:");
+    expect(css).toContain(".shiki-tw-panel");
+  });
+
+  it("isolationCss_все_var_с_fallback", () => {
+    const css = isolationCss("#root");
+    const bare = css.match(/var\(--shiki-tw-[a-z0-9-]+\)/g) ?? [];
+    expect(bare).toEqual([]);
+  });
+});
+
 describe("injectThemedStyle", () => {
   it("injectThemedStyle_обновляет_по_id_и_держит_один_узел", () => {
     const first = injectThemedStyle("shiki-tw-test-inject", ".a{}");
@@ -89,10 +106,10 @@ describe("markThemeRoot / setThemeForce", () => {
 describe("isolationCss", () => {
   it("isolationCss_содержит_токены_и_блок_force", () => {
     const css = isolationCss("#shikimori-tweaks-settings");
-    expect(css).toContain("var(--shiki-tw-font)");
-    expect(css).toContain("var(--shiki-tw-text)");
+    expect(css).toContain("var(--shiki-tw-font,");
+    expect(css).toContain("var(--shiki-tw-text, #112233)");
     expect(css).toContain("html.shiki-tw-force");
     expect(css).toContain("text-transform: none");
-    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(css).not.toMatch(/var\(--shiki-tw-[a-z0-9-]+\)/);
   });
 });

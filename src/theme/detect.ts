@@ -113,8 +113,10 @@ export function detectColorScheme(doc: Document = document): ColorScheme {
 
   if (background) {
     const luminance = relativeLuminance(background);
-    if (official === "light" && luminance < 0.35) return "dark";
-    if (official === "dark" && luminance > 0.65) return "light";
+    // Доверяем официальному режиму внутри средней полосы яркости;
+    // расхождение только при явной противоположной яркости фона.
+    if (official === "light") return luminance < 0.35 ? "dark" : "light";
+    if (official === "dark") return luminance > 0.65 ? "light" : "dark";
     return luminance < 0.45 ? "dark" : "light";
   }
 

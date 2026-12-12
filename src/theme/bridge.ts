@@ -24,6 +24,9 @@ const listeners = new Set<AppearanceListener>();
 const timerIds = new Set<number>();
 let rootObserver: MutationObserver | null = null;
 let headObserver: MutationObserver | null = null;
+let turbolinksHandler: (() => void) | null = null;
+let readyHandler: (() => void) | null = null;
+let bridgeGeneration = 0;
 
 function defaultSnapshot(): AppearanceSnapshot {
   return {
@@ -71,6 +74,16 @@ function isOwnStyleNode(node: Node): boolean {
   return id.startsWith("shiki-tw-") || id.startsWith("shikimori-tweaks-");
 }
 
+function isForeignStyleNode(node: Node): boolean {
+  return (
+    node instanceof Element &&
+    (node.tagName === "STYLE" ||
+      (node.tagName === "LINK" &&
+        node.getAttribute("rel") === "stylesheet")) &&
+    !isOwnStyleNode(node)
+  );
+}
+
 function handleRootMutations(records: MutationRecord[]): void {
   for (const record of records) {
     if (
@@ -82,17 +95,12 @@ function handleRootMutations(records: MutationRecord[]): void {
     }
     if (record.type === "childList") {
       const added = [...record.addedNodes];
+      const removed = [...record.removedNodes];
       const headAppeared = added.some(
         (node) => node instanceof Element && node.tagName === "HEAD",
       );
-      const foreignStyle = added.some(
-        (node) =>
-          node instanceof Element &&
-          (node.tagName === "STYLE" ||
-            (node.tagName === "LINK" &&
-              node.getAttribute("rel") === "stylesheet")) &&
-          !isOwnStyleNode(node),
-      );
+      const foreignStyle =
+        added.some(isForeignStyleNode) || removed.some(isForeignStyleNode);
       if (headAppeared || foreignStyle) {
         restackTweaksStyles();
         refreshTheme();
@@ -111,14 +119,9 @@ function handleRootMutations(records: MutationRecord[]): void {
 function handleHeadMutations(records: MutationRecord[]): void {
   for (const record of records) {
     if (record.type !== "childList") continue;
-    const foreign = [...record.addedNodes].some(
-      (node) =>
-        node instanceof Element &&
-        (node.tagName === "STYLE" ||
-          (node.tagName === "LINK" &&
-            node.getAttribute("rel") === "stylesheet")) &&
-        !isOwnStyleNode(node),
-    );
+    const foreign =
+      [...record.addedNodes].some(isForeignStyleNode) ||
+      [...record.removedNodes].some(isForeignStyleNode);
     if (foreign) {
       refreshTheme();
       return;
@@ -144,24 +147,30 @@ function observeRoot(): void {
 }
 
 function bindDocumentEvents(): void {
-  const onTurbolinks = (): void => {
-    refreshTheme();
+  const generation = bridgeGeneration;
+  turbolinksHandler = (): void => {
+    if (generation === bridgeGeneration) refreshTheme();
   };
-  document.addEventListener("turbolinks:load", onTurbolinks);
-
-  const onReady = (): void => {
-    refreshTheme();
+  readyHandler = (): void => {
+    if (generation === bridgeGeneration) refreshTheme();
   };
+  document.addEventListener("turbolinks:load", turbolinksHandler);
   if (document.readyState !== "complete") {
-    document.addEventListener("DOMContentLoaded", onReady, { once: true });
+    document.addEventListener("DOMContentLoaded", readyHandler, { once: true });
   }
-  if (document.readyState !== "interactive" && document.readyState !== "complete") {
-    document.addEventListener("load", onReady, { once: true });
-  } else if (document.readyState === "interactive") {
-    // load ещё не наступил — подписка выше уже покрывает случай; дубль не ставим.
+  window.addEventListener("load", readyHandler, { once: true });
+}
+
+function unbindDocumentEvents(): void {
+  if (turbolinksHandler) {
+    document.removeEventListener("turbolinks:load", turbolinksHandler);
   }
-  // load без once не нужен: повторный refresh идемпотентен.
-  window.addEventListener("load", onReady, { once: true });
+  if (readyHandler) {
+    document.removeEventListener("DOMContentLoaded", readyHandler);
+    window.removeEventListener("load", readyHandler);
+  }
+  turbolinksHandler = null;
+  readyHandler = null;
 }
 
 /** Пересчитать маркеры и токены темы по живой странице. */
@@ -226,8 +235,9 @@ export function startThemeBridge(): void {
         fonts?: { ready?: Promise<unknown> };
       }
     ).fonts;
+    const generation = bridgeGeneration;
     fonts?.ready?.then(() => {
-      refreshTheme();
+      if (generation === bridgeGeneration && started) refreshTheme();
     });
     for (const delay of REFRESH_DELAYS_MS) {
       const id = setOwnTimeout(() => {
@@ -243,6 +253,8 @@ export function startThemeBridge(): void {
 
 /** Снять подписки и таймеры. Только для тестов. */
 export function stopThemeBridgeForTests(): void {
+  bridgeGeneration++;
+  unbindDocumentEvents();
   rootObserver?.disconnect();
   rootObserver = null;
   headObserver?.disconnect();

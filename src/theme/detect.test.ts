@@ -73,6 +73,20 @@ describe("detectColorScheme", () => {
     expect(detectColorScheme()).toBe("light");
   });
 
+  it("detectColorScheme_средняя_яркость_доверяет_официальному_light_не_переключает", () => {
+    // L(rgb(170,170,170)) ≈ 0.40 — между 0.35 и 0.45: без hysteresis ушёл бы в dark.
+    document.documentElement.setAttribute("data-color-mode", "light");
+    setBodyBackground("rgb(170, 170, 170)");
+    expect(detectColorScheme()).toBe("light");
+  });
+
+  it("detectColorScheme_средняя_яркость_доверяет_официальному_dark_не_переключает", () => {
+    // L(rgb(190,190,190)) ≈ 0.52 — между 0.45 и 0.65: без hysteresis ушёл бы в light.
+    document.documentElement.setAttribute("data-color-mode", "dark");
+    setBodyBackground("rgb(190, 190, 190)");
+    expect(detectColorScheme()).toBe("dark");
+  });
+
   it("detectColorScheme_прозрачный_фон_берёт_официальный_dark", () => {
     document.documentElement.setAttribute("data-color-mode", "dark");
     document.body.style.backgroundColor = "transparent";

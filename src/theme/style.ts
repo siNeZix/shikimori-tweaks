@@ -49,8 +49,8 @@ export function isolationCss(rootSelector: string): string {
   return `
 ${rootSelector} {
   box-sizing: border-box;
-  font-family: var(--shiki-tw-font);
-  color: var(--shiki-tw-text);
+  font-family: var(--shiki-tw-font, "Helvetica Neue", Arial, Verdana, sans-serif);
+  color: var(--shiki-tw-text, #112233);
   letter-spacing: normal;
   text-transform: none;
   text-shadow: none;
@@ -73,13 +73,29 @@ ${rootSelector} a {
 }
 
 html.${THEME_FORCE_CLASS} ${rootSelector},
+html.${THEME_FORCE_CLASS} ${rootSelector} input {
+  color: var(--shiki-tw-text, #112233) !important;
+  background: var(--shiki-tw-bg, #ffffff) !important;
+  border-color: var(--shiki-tw-border, #d8dde4) !important;
+  font-family: var(--shiki-tw-font, "Helvetica Neue", Arial, Verdana, sans-serif) !important;
+}
+
+html.${THEME_FORCE_CLASS} ${rootSelector} * {
+  color: var(--shiki-tw-text, #112233) !important;
+  font-family: var(--shiki-tw-font, "Helvetica Neue", Arial, Verdana, sans-serif) !important;
+}
+
 html.${THEME_FORCE_CLASS} ${rootSelector} button,
-html.${THEME_FORCE_CLASS} ${rootSelector} input,
 html.${THEME_FORCE_CLASS} ${rootSelector} a {
-  color: var(--shiki-tw-text) !important;
-  background: var(--shiki-tw-bg) !important;
-  border-color: var(--shiki-tw-border) !important;
-  font-family: var(--shiki-tw-font) !important;
+  color: var(--shiki-tw-text, #112233) !important;
+  border-color: var(--shiki-tw-border, #d8dde4) !important;
+  font-family: var(--shiki-tw-font, "Helvetica Neue", Arial, Verdana, sans-serif) !important;
+}
+
+html.${THEME_FORCE_CLASS} ${rootSelector} .shiki-tw-panel,
+html.${THEME_FORCE_CLASS} ${rootSelector} .shiki-tw-head {
+  background: var(--shiki-tw-bg, #ffffff) !important;
+  border-color: var(--shiki-tw-border, #d8dde4) !important;
 }
 `;
 }

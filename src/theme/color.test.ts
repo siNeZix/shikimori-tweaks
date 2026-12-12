@@ -103,3 +103,29 @@ describe("смесь и формат", () => {
     expect(isOpaqueEnough({ r: 0, g: 0, b: 0, a: 0.5 }, 0.6)).toBe(false);
   });
 });
+
+describe("битый ввод ревью", () => {
+  it("parseCssColor_голый_процент_и_hex_числа_отбрасывает", () => {
+    expect(parseCssColor("rgb(%, 0, 0)")).toBeNull();
+    expect(parseCssColor("rgba(1, 2, 3, %)")).toBeNull();
+    expect(parseCssColor("rgb(0x10, 0, 0)")).toBeNull();
+    expect(parseCssColor("rgb(0b101, 0, 0)")).toBeNull();
+    expect(parseCssColor("rgb(50 %, 0, 0)")).toBeNull();
+  });
+
+  it("parseCssColor_null_не_бросает", () => {
+    expect(parseCssColor(null as unknown as string)).toBeNull();
+    expect(parseCssColor(undefined as unknown as string)).toBeNull();
+  });
+
+  it("mixColors_formatCssColor_не_плодят_NaN", () => {
+    const nan = Number.NaN;
+    const mixed = mixColors({ r: nan, g: 0, b: 0, a: nan }, { r: 10, g: 20, b: 30, a: 1 }, nan);
+    expect(Number.isFinite(mixed.r)).toBe(true);
+    expect(Number.isFinite(mixed.a)).toBe(true);
+    expect(formatCssColor({ r: nan, g: 0, b: 0, a: nan })).toBe("rgba(0, 0, 0, 0)");
+    const lum = relativeLuminance({ r: 300, g: -10, b: nan, a: 1 });
+    expect(lum).toBeGreaterThanOrEqual(0);
+    expect(lum).toBeLessThanOrEqual(1);
+  });
+});

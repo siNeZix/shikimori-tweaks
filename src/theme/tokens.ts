@@ -53,7 +53,8 @@ export interface AppearanceSnapshot {
 const FONT_STACK = `"Helvetica Neue", Arial, Verdana, sans-serif`;
 const FONT_ALT_STACK = `"Open Sans", "Helvetica Neue", Arial, sans-serif`;
 
-const LIGHT_FALLBACK: ThemeTokens = {
+/** Светлая запасная палитра. Экспорт только для тестов панели. */
+export const LIGHT_FALLBACK_TOKENS_FOR_TEST: ThemeTokens = {
   "--shiki-tw-bg": "#ffffff",
   "--shiki-tw-bg-soft": "#f5f7f9",
   "--shiki-tw-head": "#e8ebef",
@@ -93,7 +94,7 @@ const DARK_FALLBACK: ThemeTokens = {
 
 /** Запасная палитра схемы (совпадает с прежними цветами панели). */
 export function fallbackTokens(scheme: ColorScheme): ThemeTokens {
-  return { ...(scheme === "dark" ? DARK_FALLBACK : LIGHT_FALLBACK) };
+  return { ...(scheme === "dark" ? DARK_FALLBACK : LIGHT_FALLBACK_TOKENS_FOR_TEST) };
 }
 
 function asColor(value: string): RgbaColor | null {
@@ -129,22 +130,41 @@ export function buildThemeTokens(
 
   const textColor = asColor(tokens["--shiki-tw-text"] as string);
   const bgColor = asColor(tokens["--shiki-tw-bg"] as string);
-  if (textColor && bgColor && contrastRatio(textColor, bgColor) < 4.5) {
+  const softColor = asColor(tokens["--shiki-tw-bg-soft"] as string);
+  const headColor = asColor(tokens["--shiki-tw-head"] as string);
+  // Текст рендерится не только на bg: подписи лежат на bg-soft/head.
+  if (
+    textColor &&
+    ((bgColor && contrastRatio(textColor, bgColor) < 4.5) ||
+      (softColor && contrastRatio(textColor, softColor) < 4.5) ||
+      (headColor && contrastRatio(textColor, headColor) < 4.5))
+  ) {
     return { tokens: fallback, usedFallbackPalette: true };
   }
 
   const panelBg = bgColor ?? asColor(fallback["--shiki-tw-bg"] as string);
 
   if (panelBg) {
-    if (paint.muted && contrastRatio(paint.muted, panelBg) >= 3) {
+    const surfaces: RgbaColor[] = [panelBg];
+    if (softColor) surfaces.push(softColor);
+    if (headColor) surfaces.push(headColor);
+    const readableOnSurfaces = (color: RgbaColor, min: number): boolean =>
+      surfaces.every((surface) => contrastRatio(color, surface) >= min);
+
+    if (paint.muted && readableOnSurfaces(paint.muted, 3)) {
       tokens["--shiki-tw-muted"] = formatCssColor(paint.muted);
     } else if (paint.text) {
-      tokens["--shiki-tw-muted"] = formatCssColor(
-        mixColors(paint.text, panelBg, 0.55),
-      );
+      // Производный muted подбираем по всем поверхностям панели.
+      let amount = 0.55;
+      let derived = mixColors(paint.text, panelBg, amount);
+      while (amount < 1 && !readableOnSurfaces(derived, 3)) {
+        amount = Math.min(1, amount + 0.05);
+        derived = mixColors(paint.text, panelBg, amount);
+      }
+      tokens["--shiki-tw-muted"] = formatCssColor(derived);
     }
 
-    if (paint.link && contrastRatio(paint.link, panelBg) >= 3) {
+    if (paint.link && readableOnSurfaces(paint.link, 3)) {
       tokens["--shiki-tw-link"] = formatCssColor(paint.link);
     }
   }

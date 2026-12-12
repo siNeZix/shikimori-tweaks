@@ -139,6 +139,44 @@ describe("ошибки и стоп", () => {
     expect(warn).toHaveBeenCalled();
   });
 
+  it("удаление_чужого_style_сбрасывает_custom_markers", async () => {
+    setLightBody();
+    const style = document.createElement("style");
+    style.textContent =
+      '@import url("https://example.invalid/x.css"); :root { --user-background: none; }';
+    document.head.appendChild(style);
+    startThemeBridge();
+    expect(getAppearance().customCss).toBe("present");
+    let signalNone!: () => void;
+    const noneSeen = new Promise<void>((resolve) => {
+      signalNone = resolve;
+    });
+    const unsubscribe = onAppearanceChange((snapshot) => {
+      if (snapshot.customCss === "none") signalNone();
+    });
+    style.remove();
+    await noneSeen;
+    unsubscribe();
+    expect(getAppearance().customCss).toBe("none");
+    expect(
+      document.documentElement.getAttribute("data-shiki-tw-custom"),
+    ).toBe("none");
+  });
+
+  it("stop_снимает_turbolinks_подписку_рестарт_не_дублирует", () => {
+    setLightBody();
+    startThemeBridge();
+    stopThemeBridgeForTests();
+    const listener = vi.fn();
+    const unsubscribe = onAppearanceChange(listener);
+    // Событие после stop не должно воскрешать пересчёт через старый хэндлер:
+    document.dispatchEvent(new Event("turbolinks:load"));
+    expect(listener).not.toHaveBeenCalled();
+    startThemeBridge();
+    expect(document.querySelectorAll("#shiki-tw-tokens")).toHaveLength(1);
+    unsubscribe();
+  });
+
   it("stopThemeBridgeForTests_позволяет_стартовать_заново", () => {
     setLightBody();
     startThemeBridge();

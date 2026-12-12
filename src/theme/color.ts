@@ -17,20 +17,28 @@ const SPECIAL_VALUES: Record<string, true> = {
   unset: true,
 };
 
+/** CSS-число: без hex/bin/oct, пустого `%`, `Infinity` и прочего, что ест `Number()`. */
+const CSS_NUMBER_RE = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%?$/;
+
 function clamp(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
   return Math.min(max, Math.max(min, value));
+}
+
+function parseCssNumber(token: string): number | null {
+  if (!CSS_NUMBER_RE.test(token)) return null;
+  const value = Number(token.endsWith("%") ? token.slice(0, -1) : token);
+  return Number.isFinite(value) ? value : null;
 }
 
 function parseChannel(token: string): number | null {
   const trimmed = token.trim();
   if (!trimmed) return null;
+  const value = parseCssNumber(trimmed);
+  if (value === null) return null;
   if (trimmed.endsWith("%")) {
-    const percent = Number(trimmed.slice(0, -1));
-    if (!Number.isFinite(percent)) return null;
-    return clamp(Math.round((percent / 100) * 255), 0, 255);
+    return clamp(Math.round((value / 100) * 255), 0, 255);
   }
-  const value = Number(trimmed);
-  if (!Number.isFinite(value)) return null;
   return clamp(Math.round(value), 0, 255);
 }
 
@@ -38,14 +46,9 @@ function parseAlpha(token: string | undefined): number | null {
   if (token === undefined) return 1;
   const trimmed = token.trim();
   if (!trimmed) return null;
-  if (trimmed.endsWith("%")) {
-    const percent = Number(trimmed.slice(0, -1));
-    if (!Number.isFinite(percent)) return null;
-    return clamp(percent / 100, 0, 1);
-  }
-  const value = Number(trimmed);
-  if (!Number.isFinite(value)) return null;
-  return clamp(value, 0, 1);
+  const value = parseCssNumber(trimmed);
+  if (value === null) return null;
+  return clamp(trimmed.endsWith("%") ? value / 100 : value, 0, 1);
 }
 
 function parseHexColor(value: string): RgbaColor | null {
@@ -107,6 +110,7 @@ function parseFunctionalColor(value: string): RgbaColor | null {
 
 /** Разобрать CSS-цвет из computed style. Битый ввод → null. */
 export function parseCssColor(input: string): RgbaColor | null {
+  if (typeof input !== "string") return null;
   const value = input.trim().toLowerCase();
   if (SPECIAL_VALUES[value]) return null;
   if (value.startsWith("#")) return parseHexColor(value);
@@ -114,7 +118,7 @@ export function parseCssColor(input: string): RgbaColor | null {
 }
 
 function linearize(channel: number): number {
-  const c = channel / 255;
+  const c = clamp(Number.isFinite(channel) ? channel : 0, 0, 255) / 255;
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
@@ -139,22 +143,26 @@ export function contrastRatio(a: RgbaColor, b: RgbaColor): number {
 /** Линейная смесь: amountA — доля первого цвета, зажата в 0…1. */
 export function mixColors(a: RgbaColor, b: RgbaColor, amountA: number): RgbaColor {
   const t = clamp(amountA, 0, 1);
-  const mix = (x: number, y: number): number => Math.round(x * t + y * (1 - t));
+  const safe = (v: number): number => (Number.isFinite(v) ? v : 0);
+  const mix = (x: number, y: number): number =>
+    clamp(Math.round(safe(x) * t + safe(y) * (1 - t)), 0, 255);
   return {
     r: mix(a.r, b.r),
     g: mix(a.g, b.g),
     b: mix(a.b, b.b),
-    a: a.a * t + b.a * (1 - t),
+    a: clamp(safe(a.a) * t + safe(b.a) * (1 - t), 0, 1),
   };
 }
 
 /** Цвет в CSS-записи: opaque → rgb(), иначе rgba() с альфой до 3 знаков. */
 export function formatCssColor(color: RgbaColor): string {
-  const r = clamp(Math.round(color.r), 0, 255);
-  const g = clamp(Math.round(color.g), 0, 255);
-  const b = clamp(Math.round(color.b), 0, 255);
-  if (color.a >= 1) return `rgb(${r}, ${g}, ${b})`;
-  const alpha = Math.round(clamp(color.a, 0, 1) * 1000) / 1000;
+  const safe = (v: number): number => (Number.isFinite(v) ? v : 0);
+  const r = clamp(Math.round(safe(color.r)), 0, 255);
+  const g = clamp(Math.round(safe(color.g)), 0, 255);
+  const b = clamp(Math.round(safe(color.b)), 0, 255);
+  const a = clamp(safe(color.a), 0, 1);
+  if (a >= 1) return `rgb(${r}, ${g}, ${b})`;
+  const alpha = Math.round(a * 1000) / 1000;
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
