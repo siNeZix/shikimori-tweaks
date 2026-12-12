@@ -1140,7 +1140,7 @@ export default class GalleryReporter implements Reporter {
 
 ## Этап 8. CI
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: нет.
 
