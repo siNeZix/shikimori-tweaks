@@ -1,8 +1,10 @@
 import type { Feature } from "./types";
+import { rutrackerSearch } from "./rutracker-search";
+import { settingsPanel } from "./settings-panel";
 import { detectHost } from "@/utils/host";
 import { detectPage } from "@/utils/page";
 
-const features: Feature[] = [];
+const features: Feature[] = [rutrackerSearch, settingsPanel];
 
 export function runFeatures(): void {
   const host = detectHost();

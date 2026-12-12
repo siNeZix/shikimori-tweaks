@@ -1,0 +1,84 @@
+import { describe, expect, it, vi } from "vitest";
+import { settingsPanel } from "./settings-panel";
+import { useCleanDom } from "@/test/helpers";
+
+useCleanDom();
+
+function mountSiteChrome(): void {
+  document.body.innerHTML = `
+    <section class="l-page">
+      <footer class="l-footer">
+        <div class="copyright">&copy; shikimori.io</div>
+        <div class="links">
+          <a class="terms" href="/terms">Соглашение</a>
+          <a class="sitemap" href="/sitemap">Карта сайта</a>
+        </div>
+      </footer>
+    </section>
+  `;
+}
+
+describe("settings-panel", () => {
+  it("ставит кнопку в l-footer рядом со ссылками", async () => {
+    mountSiteChrome();
+    await settingsPanel.run();
+
+    const root = document.getElementById("shikimori-tweaks-settings");
+    const footer = document.querySelector("footer.l-footer");
+    const links = footer?.querySelector(".links");
+
+    expect(root).toBeTruthy();
+    expect(footer?.contains(root)).toBe(true);
+    expect(links?.contains(root)).toBe(true);
+    expect(links?.lastElementChild).toBe(root);
+    expect(root?.querySelector(".shiki-tw-trigger")?.textContent).toBe(
+      "Настройки",
+    );
+  });
+
+  it("не дублирует кнопку при повторном запуске", async () => {
+    mountSiteChrome();
+    await settingsPanel.run();
+    await settingsPanel.run();
+
+    expect(document.querySelectorAll("#shikimori-tweaks-settings")).toHaveLength(
+      1,
+    );
+  });
+
+  it("открывает и закрывает панель", async () => {
+    mountSiteChrome();
+    await settingsPanel.run();
+
+    const root = document.getElementById("shikimori-tweaks-settings");
+    const trigger = root?.querySelector<HTMLButtonElement>(".shiki-tw-trigger");
+    expect(trigger).toBeTruthy();
+
+    trigger?.click();
+    expect(root?.classList.contains("is-open")).toBe(true);
+    expect(trigger?.getAttribute("aria-expanded")).toBe("true");
+
+    root?.querySelector<HTMLButtonElement>(".shiki-tw-close")?.click();
+    expect(root?.classList.contains("is-open")).toBe(false);
+    expect(trigger?.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("после turbolinks:load монтирует кнопку заново", async () => {
+    mountSiteChrome();
+    await settingsPanel.run();
+    expect(document.getElementById("shikimori-tweaks-settings")).toBeTruthy();
+
+    mountSiteChrome();
+    expect(document.getElementById("shikimori-tweaks-settings")).toBeNull();
+
+    document.dispatchEvent(new Event("turbolinks:load"));
+    await vi.waitFor(() => {
+      expect(document.getElementById("shikimori-tweaks-settings")).toBeTruthy();
+    });
+
+    const root = document.getElementById("shikimori-tweaks-settings");
+    expect(document.querySelector("footer.l-footer .links")?.contains(root)).toBe(
+      true,
+    );
+  });
+});

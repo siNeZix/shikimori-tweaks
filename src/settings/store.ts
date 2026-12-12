@@ -1,6 +1,6 @@
 import { storageGet, storageSet } from "@/utils/storage";
 
-export const SETTING_KEYS: readonly string[] = [];
+export const SETTING_KEYS = ["rutracker-search"] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
@@ -17,11 +17,19 @@ export type SettingGroupId = (typeof SETTING_GROUPS)[number]["id"];
 export const SETTING_META: Record<
   SettingKey,
   { label: string; hint: string; group: SettingGroupId }
-> = {};
+> = {
+  "rutracker-search": {
+    label: "Поиск на Rutracker",
+    hint: "Иконка у крошек на странице аниме",
+    group: "interface",
+  },
+};
 
 const STORAGE_KEY = "shikimori-tweaks.settings";
 
-const DEFAULTS: SettingsState = {};
+const DEFAULTS: SettingsState = {
+  "rutracker-search": true,
+};
 
 function isSettingKey(value: string): value is SettingKey {
   return (SETTING_KEYS as readonly string[]).includes(value);

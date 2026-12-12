@@ -22,6 +22,34 @@
         margin: 24px auto;
         padding: 0 16px;
       }
+      .l-footer {
+        max-width: 960px;
+        margin: 24px auto;
+        padding: 15px 16px 5px;
+      }
+      .l-footer .links {
+        color: #555;
+        font: bold 11px "Trebuchet MS", tahoma, arial, verdana;
+        padding-top: 3px;
+      }
+      .l-footer .links a {
+        margin-right: 15px;
+        color: #176093;
+      }
+      .l-footer .copyright {
+        color: #555;
+        float: right;
+        font: bold 11px "Trebuchet MS", tahoma, arial, verdana;
+        padding: 3px 1px 7px 0;
+      }
+      html[data-color-mode="dark"] {
+        background: #1c2126;
+        color: #e6eaee;
+      }
+      html[data-color-mode="dark"] body {
+        background: #1c2126;
+        color: #e6eaee;
+      }
     </style>
   </head>
   <body id="dashboards_show" class="p-dashboards p-dashboards-show">
@@ -31,6 +59,14 @@
         <h1>Локальный макет главной</h1>
         <p>В dev этот хост считается shikimori.io. Реальные снимки лежат в refs/.</p>
       </div>
+      <footer class="l-footer">
+        <div class="copyright">&copy; shikimori.io&nbsp;<span class="date">2011-2026</span></div>
+        <div class="links">
+          <a class="terms" href="/terms">Соглашение</a>
+          <a class="for-right-holders" href="/for_right_holders">Для правообладателей</a>
+          <a class="sitemap" href="/sitemap">Карта сайта</a>
+        </div>
+      </footer>
     </section>
   </body>
 </html>

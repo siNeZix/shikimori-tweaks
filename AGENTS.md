@@ -36,15 +36,15 @@ Userscript-твикер для [shikimori.io](https://shikimori.io/): улучш
 3. Перед правкой вёрстки открыть снимки в `refs/`. Если нужной страницы нет — скачать HTML с живого `https://shikimori.io/...` и положить туда же.
 4. Если нужна архитектурная опора — открыть соответствующий файл в `vvsu-tweaks`, не весь репозиторий целиком.
 
-Снимки сейчас:
+Скачанные страницы лежат в `refs/`. Это серверный HTML для разбора вёрстки, не коммитить.
 
 | Файл | URL | `body.id` | Тип страницы |
 | --- | --- | --- | --- |
 | `refs/home.html` | `https://shikimori.io/` | `dashboards_show` | `home` |
 | `refs/animes.html` | `https://shikimori.io/animes` | `animes_collection_index` | `animes` |
-| `refs/anime-re-zero-4th-season.html` | карточка Re:Zero 4 | `animes_show` | `anime` |
+| `refs/anime-re-zero-4th-season.html` | `https://shikimori.io/animes/61316-re-zero-kara-hajimeru-isekai-seikatsu-4th-season` | `animes_show` | `anime` |
 
-`refs/` в `.gitignore`. Снимки не коммитить: там CSRF-токены и чужой HTML.
+Список тех же снимков: `refs/README.txt`. `refs/` в `.gitignore`: в HTML есть CSRF-токены и чужая разметка.
 
 ## Карта кода
 
