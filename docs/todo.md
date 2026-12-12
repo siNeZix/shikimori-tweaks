@@ -969,7 +969,7 @@ export default class GalleryReporter implements Reporter {
 
 ### Задача 6.1. Изоляция
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: да, с 6.2–6.6.
 
@@ -992,7 +992,7 @@ export default class GalleryReporter implements Reporter {
 
 ### Задача 6.2. Панель настроек
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: да, с 6.1, 6.3–6.6.
 
@@ -1019,7 +1019,7 @@ export default class GalleryReporter implements Reporter {
 
 ### Задача 6.3. Rutracker
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: да, с 6.1, 6.2, 6.4–6.6.
 
@@ -1041,7 +1041,7 @@ export default class GalleryReporter implements Reporter {
 
 ### Задача 6.4. Каркас страниц
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: да, с 6.1–6.3, 6.5, 6.6.
 
@@ -1065,7 +1065,7 @@ export default class GalleryReporter implements Reporter {
 
 ### Задача 6.5. Turbolinks
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: да, с 6.1–6.4, 6.6.
 
@@ -1084,7 +1084,8 @@ export default class GalleryReporter implements Reporter {
 
 ### Задача 6.6. Coverage walk
 
-- [ ] Готово
+- [x] Готово
+Решение (этап 6): coverage не ждёт видимости закрытой панели (панель скрыта до is-open). Кадры 60/61 edge снимает pages.spec.ts.
 
 Параллельно: да, с 6.1–6.5.
 
