@@ -1176,7 +1176,7 @@ export default class GalleryReporter implements Reporter {
 
 ## Этап 9. Документация и скил
 
-- [ ] Готово
+- [x] Готово
 
 Параллельно: нет.
 

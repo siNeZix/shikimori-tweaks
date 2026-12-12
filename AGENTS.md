@@ -120,3 +120,15 @@ npm run check
 Если есть git-тег `v*` и workflow — релиз идёт через CI, секрет репозитория `TMH_API_KEY`. Не дублировать ручной POST.
 
 Правила хаба перед записью: `https://thub.szxx.dad/api/v1/agent` и `https://thub.szxx.dad/llms.txt`.
+
+## UI-стенд
+
+Скриншоты UI — только локальный стенд `ui-test/`: `npm run test:ui:install` один раз, `npm run test:ui` полный прогон. Галерея: `ui-test/output/screenshots/index.html`. Документация: `docs/UI_TESTS.md`, скил: `.cursor/skills/shikimori-ui-tests/SKILL.md`.
+
+Жёсткие правила стенда:
+
+- Браузер видит origin `https://shikimori.io`, ответы — только фикстуры `ui-test/fixtures/` через route-замок. Живой сайт и внешняя сеть запрещены: чужие URL — abort.
+- Порт стенда `18733` (`UI_TEST_STAND_PORT`). Порт `5173` (`npm run dev`) не трогать и не открывать из спеков: занятый `npm run dev` должен продолжать работать.
+- Стенд не зависит от `npm run dev` и не использует `reuseExistingServer`.
+- Полный `test:ui` валит прогон при дыре в каталоге кадров (`ui-test/catalog.ts` + `catalog-names.json`).
+- Фикстуры — вручную, без CSRF, cookie и чужих данных. Правила: `ui-test/fixtures/README.md`.

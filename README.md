@@ -47,6 +47,10 @@ HTML-снимки реальных страниц для отладки держ
 | `npm run preview` | Превью production-сборки |
 | `npm run release:patch\|minor\|major` | typecheck + test → bump версии, коммит и тег `vX.Y.Z` |
 
+## UI-стенд
+
+Локальные Playwright-скриншоты UI без живого сайта: `npm run test:ui:install` один раз, затем `npm run test:ui`. Галерея кадров — `ui-test/output/screenshots/index.html`. Команды: `test:ui` (полный прогон, валит при дыре каталога), `test:ui:headed`, `test:ui:parallel`, `test:ui:list`, `test:ui:gallery`, `test:ui:stand`. Детали и каталог поверхностей: [docs/UI_TESTS.md](docs/UI_TESTS.md).
+
 ## Архитектура
 
 ```
