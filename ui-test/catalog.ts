@@ -5,6 +5,7 @@ export type UiShotSurface =
   | "rutracker-search"
   | "page-chrome"
   | "turbolinks"
+  | "theme-layer"
   | "edge";
 
 export type UiShot = {
@@ -26,6 +27,9 @@ export const UI_SHOTS: readonly UiShot[] = [
   { name: "14-home-settings-open-dark", surface: "settings-panel", fixture: "home.html", path: "/", theme: "dark", notes: "панель в тёмной теме" },
   { name: "15-home-settings-closed-dark", surface: "page-chrome", fixture: "home.html", path: "/", theme: "dark", notes: "кнопка в тёмном подвале" },
   { name: "16-home-logged-in-settings-open", surface: "settings-panel", fixture: "home-logged-in.html", path: "/logged-in", theme: "light", notes: "гость не единственное состояние" },
+  { name: "17-theme-light-markers", surface: "theme-layer", fixture: "home.html", path: "/", theme: "light", notes: "маркеры и токены светлой темы" },
+  { name: "18-theme-dark-markers", surface: "theme-layer", fixture: "home.html", path: "/", theme: "dark", notes: "маркеры и токены тёмной темы" },
+  { name: "19-theme-custom-css-panel", surface: "theme-layer", fixture: "home-custom-css.html", path: "/custom-css", theme: "dark", notes: "панель на кастомном тёмном CSS без смены data-color-mode" },
   { name: "20-animes-settings-closed", surface: "page-chrome", fixture: "animes.html", path: "/animes", theme: "light", notes: "каталог" },
   { name: "21-animes-settings-open", surface: "settings-panel", fixture: "animes.html", path: "/animes", theme: "light", notes: "панель на каталоге" },
   { name: "30-anime-rutracker-icon", surface: "rutracker-search", fixture: "anime.html", path: ANIME_PATH, theme: "light", notes: "иконка у крошек" },
@@ -42,7 +46,7 @@ export const UI_SHOTS: readonly UiShot[] = [
 export const UI_SHOT_NAMES: readonly string[] = UI_SHOTS.map((s) => s.name);
 
 const NAME_RE = /^[0-9]{2}-[a-z0-9-]+$/;
-const SURFACES: readonly UiShotSurface[] = ["settings-panel", "rutracker-search", "page-chrome", "turbolinks", "edge"];
+const SURFACES: readonly UiShotSurface[] = ["settings-panel", "rutracker-search", "page-chrome", "turbolinks", "theme-layer", "edge"];
 
 export function shotFileName(name: string): string {
   if (!NAME_RE.test(name)) {

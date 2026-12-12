@@ -70,6 +70,9 @@ npm run test:ui:install
 | `14-home-settings-open-dark` | settings-panel | `home.html` | `/` | dark | панель в тёмной теме |
 | `15-home-settings-closed-dark` | page-chrome | `home.html` | `/` | dark | кнопка в тёмном подвале |
 | `16-home-logged-in-settings-open` | settings-panel | `home-logged-in.html` | `/logged-in` | light | залогиненный пользователь |
+| `17-theme-light-markers` | theme-layer | `home.html` | `/` | light | маркеры и токены светлой темы |
+| `18-theme-dark-markers` | theme-layer | `home.html` | `/` | dark | маркеры и токены тёмной темы |
+| `19-theme-custom-css-panel` | theme-layer | `home-custom-css.html` | `/custom-css` | dark | панель на кастомном тёмном CSS без смены `data-color-mode` |
 | `20-animes-settings-closed` | page-chrome | `animes.html` | `/animes` | light | каталог |
 | `21-animes-settings-open` | settings-panel | `animes.html` | `/animes` | light | панель на каталоге |
 | `30-anime-rutracker-icon` | rutracker-search | `anime.html` | `/animes/61316-...` | light | иконка у крошек |

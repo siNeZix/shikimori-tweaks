@@ -15,6 +15,7 @@ export const FIXTURE_ROUTES: readonly FixtureRoute[] = [
   { path: ANIME_PATH, file: "anime.html", contentType: HTML },
   { path: "/forum", file: "other.html", contentType: HTML },
   { path: "/logged-in", file: "home-logged-in.html", contentType: HTML },
+  { path: "/custom-css", file: "home-custom-css.html", contentType: HTML },
   { path: "/no-footer", file: "home-no-footer.html", contentType: HTML },
   { path: "/anime-no-header", file: "anime-no-header.html", contentType: HTML },
   { path: "/turbolinks", file: "turbolinks.html", contentType: HTML },
