@@ -89,10 +89,10 @@
    - текст ← `color` у `body`, иначе у `html`;
    - фон ← `background-color` у `body`, если альфа `>= 0.2`, иначе у `html`;
    - ссылка ← цвет первой `footer.l-footer .links a`, иначе запас;
-   - muted ← цвет `footer.l-footer .copyright`, если контраст с фоном панели `>= 3`, иначе смесь 55% текста и 45% фона;
+   - muted ← цвет `footer.l-footer .copyright`, если контраст со всеми поверхностями панели (`bg`/`bg-soft`/`head`) `>= 3`, иначе смесь текста и фона, шаг увеличивают до читаемости на всех поверхностях;
    - шрифт ← `font-family` у `body`, если строка не пустая;
-   - hover/active/focus-ссылки и свитч/тень: всегда запас схемы (снятый цвет подменяет только `--shiki-tw-link` при контрасте ≥ 3).
-3. Если контраст текста и фона панели `< 4.5`, отбросить снятые цвета и оставить запасную палитру схемы.
+   - hover/active/focus-ссылки и свитч/тень: всегда запас схемы (снятый цвет подменяет только `--shiki-tw-link` при контрасте ≥ 3 на всех поверхностях).
+3. Используются только непрозрачные (`alpha >= 1`) снятые цвета. Если контраст текста с любой панельной поверхностью `< 4.5`, отбросить снятые цвета и оставить запасную палитру схемы. Если запасные `muted`/`link`/`hover`/`active` на собранных поверхностях нечитаемы (`< 3`), тоже вернуть полную запасную палитру.
 4. Записать токены в `#shiki-tw-tokens`. Фичи больше не объявляют свои hex для фона, текста, границ и ссылок.
 
 Сайтные `--headline-*` и `--link-*` можно читать как подсказку, если computed-цвет узла пустой. Источник правды — computed style живых узлов, потому что кастомный CSS часто переопределяет переменные сайта или рисует цвета без них.
@@ -500,13 +500,13 @@ export function buildAppearanceSnapshot(doc?: Document): AppearanceSnapshot;
 3. `buildThemeTokens` начинает с `fallbackTokens(scheme)`.
 4. Если `paint.background` есть, записать его в `--shiki-tw-bg`. `--shiki-tw-bg-soft` = смесь 88% фона и 12% текста, если текст есть, иначе запас bg-soft. `--shiki-tw-head` = смесь 82% фона и 18% текста. `--shiki-tw-border` = смесь 70% фона и 30% текста.
 5. Если `paint.text` есть, записать в `--shiki-tw-text`.
-6. Если после шагов 4–5 контраст текста и фона `< 4.5`, вернуть целиком запасную палитру схемы и `usedFallbackPalette: true`.
+6. Только непрозрачные (`alpha >= 1`) цвета из paint. Если после шагов 4–5 контраст текста с любой из `bg`/`bg-soft`/`head` `< 4.5`, вернуть целиком запасную палитру схемы и `usedFallbackPalette: true`.
 7. Иначе:
-   - muted: `paint.muted`, если контраст с фоном панели `>= 3`, иначе смесь 55% текста и 45% фона;
-   - link: `paint.link`, если контраст с фоном панели `>= 3`, иначе запас схемы;
+   - muted: `paint.muted`, если контраст со всеми поверхностями `>= 3`, иначе смесь текста и фона с шагом 0.05 от 0.55 до читаемости на всех поверхностях;
+   - link: `paint.link`, если контраст со всеми поверхностями `>= 3`, иначе запас схемы;
    - hover/active/focus/switch/shadow оставить из запаса схемы, чтобы не гадать палитру чужой темы;
    - font: `paint.fontFamily`, если не пусто; font-alt: `paint.fontFamilyAlt`, если не пусто.
-8. `usedFallbackPalette: false`, если шаг 6 не сработал.
+8. `usedFallbackPalette: false`, если шаги 6 и финальная проверка запасных `muted`/`link`/`hover`/`active` (`< 3` на поверхностях → запасная палитра целиком) не сработали.
 9. `tokensToCss`: селектор `html[data-shiki-tw-scheme]` и блок всех токенов из `THEME_TOKEN_NAMES`. Значения шрифтов писать как есть, без своих кавычек вокруг уже готовой строки `font-family`.
 10. `buildAppearanceSnapshot` вызывает функции этапа 2 и `buildThemeTokens`. DOM не меняет.
 
@@ -585,8 +585,8 @@ export function moveStyleToEnd(style: HTMLStyleElement): void;
    - сам корень: `box-sizing: border-box`, `font-family: var(--shiki-tw-font)`, `color: var(--shiki-tw-text)`, `letter-spacing: normal`, `text-transform: none`, `text-shadow: none`, `filter: none`, `line-height: normal`;
    - потомки `*`: `box-sizing: border-box`;
    - `button`, `input`, `a` внутри корня: сброс `appearance`, `font: inherit`, без чужого `text-shadow`;
-   - блок `html.shiki-tw-force ${rootSelector}` повторяет `color`, `background`, `border-color`, `font-family` с `!important` для корня, панели, полей и кнопок. Конкретные селекторы панели можно не знать: достаточно корня и `button`/`input` внутри него. Фон панели фича задаёт сама своими токенами; force только страхует читаемость текста и фона корня.
-8. `isolationCss` не содержит цветов-hex, только токены и `inherit`.
+   - блок `html.shiki-tw-force ${rootSelector}` повторяет `color`, `background`, `border-color`, `font-family` с `!important` для корня, полей и всех потомков; кнопки и ссылки получают цвет/шрифт/границу без фона (фон на них не рисуют). Фон своих поверхностей (панель/head) фича задаёт сама своими токенами force-правилами рядом со своими классами; force в `isolationCss` только страхует читаемость текста и фона корня.
+8. `isolationCss` использует только `var(--shiki-tw-*, <light fallback>)` с hex-fallback'ами палитры; голых `var()` без fallback нет.
 
 Тесты:
 
@@ -1009,4 +1009,5 @@ bootstrap();
 
 2026-12-12, этап 11: пункты 995–1005 помечены [!] — требуют ручной визуальной проверки владельцем в браузере (Tampermonkey, живой shikimori.io, профиль с кастомным CSS); программно тестами этапов 1–9 покрыты только схема/маркеры/интеграция мост+панель, визуал, узкое окно ~375px и живой сайт — нет.
 2026-12-12, ревью: hysteresis 0.35/0.65 в detectColorScheme; muted/text контраст на bg/soft/head в buildThemeTokens; CSS-number валидация и NaN guards в color.ts; снятие document/window подписок и removedNodes в bridge; force без фона на кнопках и fallback'и в isolationCss; panel-тест пинит все var(--shiki-tw-*) с light fallback.
+2026-12-12, ревью-2: fallback muted/link/hover гейтятся на поверхностях, только opaque paint; bridge видит nested/target foreign style и шлёт officialMode, отложенные повторы 50/250/1000 мс; color clamp Infinity и newline в rgb; generic isolationCss без panel-классов (panel force в settings-panel.ts); panel fallback-тест починен regex'ом и ходит через fallbackTokens.
 

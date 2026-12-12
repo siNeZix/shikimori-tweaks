@@ -128,6 +128,16 @@ function injectSettingsStyles(): void {
   background: var(--shiki-tw-head, #e8ebef);
 }
 
+html.shiki-tw-force #${ROOT_ID} .shiki-tw-panel {
+  background: var(--shiki-tw-bg, #ffffff) !important;
+  border-color: var(--shiki-tw-border, #d8dde4) !important;
+}
+
+html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
+  background: var(--shiki-tw-head, #e8ebef) !important;
+  border-color: var(--shiki-tw-border, #d8dde4) !important;
+}
+
 #${ROOT_ID} .shiki-tw-title-row {
   display: flex;
   align-items: center;

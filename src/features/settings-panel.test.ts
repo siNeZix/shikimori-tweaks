@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { settingsPanel } from "./settings-panel";
-import { LIGHT_FALLBACK_TOKENS_FOR_TEST } from "@/theme/tokens";
+import { fallbackTokens } from "@/theme/tokens";
 import { useCleanDom } from "@/test/helpers";
 
 useCleanDom();
@@ -110,6 +110,7 @@ describe("settings-panel", () => {
     const usages = css.matchAll(
       /var\((--shiki-tw-[a-z0-9-]+)(?:,\s*((?:[^()]|\([^()]*\)) *))?\)/g,
     );
+    const lightFallback = fallbackTokens("light");
     const localFallbacks: Record<string, string> = {
       "--shiki-tw-row-h": "2.15rem",
     };
@@ -117,9 +118,7 @@ describe("settings-panel", () => {
     for (const [, name, fallback] of usages) {
       const expected =
         localFallbacks[name] ??
-        LIGHT_FALLBACK_TOKENS_FOR_TEST[
-          name as keyof typeof LIGHT_FALLBACK_TOKENS_FOR_TEST
-        ];
+        lightFallback[name as keyof typeof lightFallback];
       if (!fallback || fallback.trim() !== expected) {
         bad.push(`${name} => ${fallback ?? "(none)"} != ${expected}`);
       }

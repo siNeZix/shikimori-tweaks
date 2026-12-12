@@ -107,7 +107,7 @@
             var style = document.createElement("style");
             style.id = CUSTOM_CSS_ID;
             style.textContent =
-              '@import url("https://example.invalid/theme.css");\n' +
+              "/* @import url('https://example.invalid/theme.css'); */\n" +
               ":root { --user-cover: url(); --user-background: none; }\n" +
               "body { background: #121212; color: #eeeeee; font-family: Roboto, sans-serif; }\n" +
               "html { background: #121212; color: #eeeeee; }";

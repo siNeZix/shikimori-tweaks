@@ -109,12 +109,12 @@ describe("readPagePaint", () => {
   it("readPagePaint_берёт_цвет_ссылки_из_футера", () => {
     document.body.innerHTML = `
       <footer class="l-footer">
-        <div class="links"><a href="/terms">Соглашение</a></div>
-        <div class="copyright">copy</div>
+        <div class="links"><a href="/terms" style="color: rgb(10, 20, 30)">Соглашение</a></div>
+        <div class="copyright" style="color: rgb(40, 50, 60)">copy</div>
       </footer>`;
     const paint = readPagePaint();
-    // happy-dom может не вычислять цвет, главное — вызов не падает и фон читается выше.
-    expect(paint.link === null || typeof paint.link === "object").toBe(true);
+    expect(paint.link).toEqual({ r: 10, g: 20, b: 30, a: 1 });
+    expect(paint.muted).toEqual({ r: 40, g: 50, b: 60, a: 1 });
   });
 
   it("readPagePaint_игнорирует_почти_прозрачный_фон", () => {

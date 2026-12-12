@@ -92,10 +92,5 @@ html.${THEME_FORCE_CLASS} ${rootSelector} a {
   font-family: var(--shiki-tw-font, "Helvetica Neue", Arial, Verdana, sans-serif) !important;
 }
 
-html.${THEME_FORCE_CLASS} ${rootSelector} .shiki-tw-panel,
-html.${THEME_FORCE_CLASS} ${rootSelector} .shiki-tw-head {
-  background: var(--shiki-tw-bg, #ffffff) !important;
-  border-color: var(--shiki-tw-border, #d8dde4) !important;
-}
 `;
 }

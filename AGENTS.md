@@ -70,7 +70,7 @@ vite.config.ts           userscript meta, версия из package.json
 3. Если нужен тумблер — ключ в `src/settings/store.ts`. Когда ключи появятся, `SETTING_KEYS` лучше снова сделать `as const`.
 4. Тест рядом: `src/features/<id>.test.ts`.
 5. При необходимости расширить `detectPage()` новым `body.id`.
-6. Стили фичи — через `injectThemedStyle(id, isolationCss("#<id>") + css)`, корень UI — `markThemeRoot`, цвета — только `var(--shiki-tw-*)` с fallback. Одна `markThemeRoot` без `isolationCss` изоляции не даёт.
+6. Стили фичи — через `injectThemedStyle(STYLE_ID, isolationCss("#" + ROOT_ID) + css)` (в `isolationCss` — id корневого элемента `root.id = ROOT_ID`, не STYLE_ID), корень UI — `markThemeRoot`, цвета — только `var(--shiki-tw-*)` с fallback. Одна `markThemeRoot` без `isolationCss` изоляции не даёт.
 
 ## Сайт
 
@@ -79,7 +79,7 @@ vite.config.ts           userscript meta, версия из package.json
 - Часть узлов приходит как `.to-process` / `.unprocessed` и дорисовывается скриптами сайта. Вешать хуки и на уже готовый DOM, и на появление узлов.
 - Каркас: `header.l-top_menu-v2`, `section.l-page`, `.l-content`. Каталог: `.cc-entries` → `article.c-column.b-catalog_entry`.
 - Тема сайта: `html[data-color-mode]`.
-- Слой темы (`src/theme/`): токены `--shiki-tw-*` объявлены таблицей `#shiki-tw-tokens` под `html[data-shiki-tw-scheme]`; мост `startThemeBridge()` стартует до фич и держит маркеры `data-shiki-tw-scheme/custom/ready`. Кастомный CSS профиля может сделать страницу тёмной без смены `data-color-mode` — схему определяет слой темы по яркости фона, а не атрибут. Новые фичи со своим UI: `markThemeRoot()` на корень, `injectThemedStyle(id, isolationCss("#<id>") + css)`, цвета только из `var(--shiki-tw-*, fallback)`.
+- Слой темы (`src/theme/`): токены `--shiki-tw-*` объявлены таблицей `#shiki-tw-tokens` под `html[data-shiki-tw-scheme]`; мост `startThemeBridge()` стартует до фич и держит маркеры `data-shiki-tw-scheme/custom/ready`. Кастомный CSS профиля может сделать страницу тёмной без смены `data-color-mode` — схему определяет слой темы по яркости фона, а не атрибут. Новые фичи со своим UI: `markThemeRoot()` на корень, `injectThemedStyle(STYLE_ID, isolationCss("#" + ROOT_ID) + css)`, цвета только из `var(--shiki-tw-*, fallback)`.
 - Пользователь в `body[data-user]` — JSON. Гостевые снимки с `"id":null` не считать единственным состоянием.
 
 ## Жёсткие правила

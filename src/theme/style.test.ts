@@ -48,7 +48,8 @@ describe("isolationCss", () => {
       css.match(/html\.shiki-tw-force #root button,[^}]+}/)?.[0] ?? "";
     expect(buttonRule).toContain("color:");
     expect(buttonRule).not.toContain("background:");
-    expect(css).toContain(".shiki-tw-panel");
+    expect(css).not.toContain(".shiki-tw-panel");
+    expect(css).not.toContain(".shiki-tw-head");
   });
 
   it("isolationCss_все_var_с_fallback", () => {

@@ -53,8 +53,8 @@ export interface AppearanceSnapshot {
 const FONT_STACK = `"Helvetica Neue", Arial, Verdana, sans-serif`;
 const FONT_ALT_STACK = `"Open Sans", "Helvetica Neue", Arial, sans-serif`;
 
-/** Светлая запасная палитра. Экспорт только для тестов панели. */
-export const LIGHT_FALLBACK_TOKENS_FOR_TEST: ThemeTokens = {
+/** Светлая запасная палитра. Не экспортируется: тесты берут `fallbackTokens("light")`. */
+const LIGHT_FALLBACK: ThemeTokens = {
   "--shiki-tw-bg": "#ffffff",
   "--shiki-tw-bg-soft": "#f5f7f9",
   "--shiki-tw-head": "#e8ebef",
@@ -94,7 +94,11 @@ const DARK_FALLBACK: ThemeTokens = {
 
 /** Запасная палитра схемы (совпадает с прежними цветами панели). */
 export function fallbackTokens(scheme: ColorScheme): ThemeTokens {
-  return { ...(scheme === "dark" ? DARK_FALLBACK : LIGHT_FALLBACK_TOKENS_FOR_TEST) };
+  return { ...(scheme === "dark" ? DARK_FALLBACK : LIGHT_FALLBACK) };
+}
+
+function opaqueOrNull(color: RgbaColor | null): RgbaColor | null {
+  return color && color.a >= 1 ? color : null;
 }
 
 function asColor(value: string): RgbaColor | null {
@@ -108,6 +112,14 @@ export function buildThemeTokens(
 ): { tokens: ThemeTokens; usedFallbackPalette: boolean } {
   const fallback = fallbackTokens(scheme);
   const tokens: ThemeTokens = { ...fallback };
+  // Полупрозрачные снятые цвета контраст не держат: используем только opaque.
+  paint = {
+    ...paint,
+    background: opaqueOrNull(paint.background),
+    text: opaqueOrNull(paint.text),
+    muted: opaqueOrNull(paint.muted),
+    link: opaqueOrNull(paint.link),
+  };
 
   if (paint.background) {
     tokens["--shiki-tw-bg"] = formatCssColor(paint.background);
@@ -166,6 +178,27 @@ export function buildThemeTokens(
 
     if (paint.link && readableOnSurfaces(paint.link, 3)) {
       tokens["--shiki-tw-link"] = formatCssColor(paint.link);
+    }
+  }
+
+  // Fallback-цвета на кастомных поверхностях тоже обязаны читаться.
+  const finalSurfaces: RgbaColor[] = [];
+  for (const name of ["--shiki-tw-bg", "--shiki-tw-bg-soft", "--shiki-tw-head"] as const) {
+    const surface = asColor(tokens[name]);
+    if (surface) finalSurfaces.push(surface);
+  }
+  if (finalSurfaces.length > 0) {
+    const readableFinal = (value: string): boolean => {
+      const color = asColor(value);
+      return color !== null && finalSurfaces.every((surface) => contrastRatio(color, surface) >= 3);
+    };
+    if (
+      !readableFinal(tokens["--shiki-tw-muted"]) ||
+      !readableFinal(tokens["--shiki-tw-link"]) ||
+      !readableFinal(tokens["--shiki-tw-link-hover"]) ||
+      !readableFinal(tokens["--shiki-tw-link-active"])
+    ) {
+      return { tokens: fallback, usedFallbackPalette: true };
     }
   }
 

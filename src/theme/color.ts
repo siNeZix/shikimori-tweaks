@@ -21,14 +21,14 @@ const SPECIAL_VALUES: Record<string, true> = {
 const CSS_NUMBER_RE = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%?$/;
 
 function clamp(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) return min;
+  if (Number.isNaN(value)) return min;
   return Math.min(max, Math.max(min, value));
 }
 
 function parseCssNumber(token: string): number | null {
   if (!CSS_NUMBER_RE.test(token)) return null;
-  const value = Number(token.endsWith("%") ? token.slice(0, -1) : token);
-  return Number.isFinite(value) ? value : null;
+  // Переполнение экспоненты → ±Infinity: downstream clamp приводит к границе.
+  return Number(token.endsWith("%") ? token.slice(0, -1) : token);
 }
 
 function parseChannel(token: string): number | null {
@@ -73,7 +73,7 @@ function parseHexColor(value: string): RgbaColor | null {
 }
 
 function parseFunctionalColor(value: string): RgbaColor | null {
-  const match = /^rgba?\((.*)\)$/i.exec(value);
+  const match = /^rgba?\(([\s\S]*)\)$/i.exec(value);
   if (!match) return null;
   const inner = (match[1] ?? "").trim();
   if (!inner) return null;
@@ -168,5 +168,8 @@ export function formatCssColor(color: RgbaColor): string {
 
 /** Достаточна ли непрозрачность (по умолчанию alpha >= 0.2). */
 export function isOpaqueEnough(color: RgbaColor, minAlpha?: number): boolean {
-  return color.a >= (minAlpha ?? 0.2);
+  const alpha = Number.isFinite(color.a) ? color.a : 0;
+  const threshold =
+    minAlpha !== undefined && Number.isFinite(minAlpha) ? clamp(minAlpha, 0, 1) : 0.2;
+  return alpha >= threshold;
 }

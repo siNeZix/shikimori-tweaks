@@ -48,6 +48,7 @@ function snapshotChanged(
 ): boolean {
   if (!prev) return true;
   if (prev.scheme !== next.scheme) return true;
+  if (prev.officialMode !== next.officialMode) return true;
   if (prev.customCss !== next.customCss) return true;
   if (prev.usedFallbackPalette !== next.usedFallbackPalette) return true;
   for (const [name, value] of Object.entries(next.tokens)) {
@@ -84,6 +85,23 @@ function isForeignStyleNode(node: Node): boolean {
   );
 }
 
+function containsForeignStyleNode(node: Node): boolean {
+  if (isForeignStyleNode(node)) return true;
+  if (!(node instanceof Element)) return false;
+  return [...node.querySelectorAll("style, link")].some(isForeignStyleNode);
+}
+
+function scheduleDelayedRefreshes(): void {
+  const generation = bridgeGeneration;
+  for (const delay of [50, 250, 1000]) {
+    const id = setOwnTimeout(() => {
+      timerIds.delete(id);
+      if (generation === bridgeGeneration && started) refreshTheme();
+    }, delay);
+    timerIds.add(id);
+  }
+}
+
 function handleRootMutations(records: MutationRecord[]): void {
   for (const record of records) {
     if (
@@ -100,10 +118,13 @@ function handleRootMutations(records: MutationRecord[]): void {
         (node) => node instanceof Element && node.tagName === "HEAD",
       );
       const foreignStyle =
-        added.some(isForeignStyleNode) || removed.some(isForeignStyleNode);
+        added.some(containsForeignStyleNode) ||
+        removed.some(containsForeignStyleNode) ||
+        isForeignStyleNode(record.target);
       if (headAppeared || foreignStyle) {
         restackTweaksStyles();
         refreshTheme();
+        scheduleDelayedRefreshes();
         return;
       }
       // <head> может появиться вложенным узлом при subtree-подписке:
@@ -120,10 +141,12 @@ function handleHeadMutations(records: MutationRecord[]): void {
   for (const record of records) {
     if (record.type !== "childList") continue;
     const foreign =
-      [...record.addedNodes].some(isForeignStyleNode) ||
-      [...record.removedNodes].some(isForeignStyleNode);
+      [...record.addedNodes].some(containsForeignStyleNode) ||
+      [...record.removedNodes].some(containsForeignStyleNode) ||
+      isForeignStyleNode(record.target);
     if (foreign) {
       refreshTheme();
+      scheduleDelayedRefreshes();
       return;
     }
   }
@@ -132,7 +155,7 @@ function handleHeadMutations(records: MutationRecord[]): void {
 function observeHead(): void {
   if (headObserver || !document.head) return;
   headObserver = new MutationObserver(handleHeadMutations);
-  headObserver.observe(document.head, { childList: true });
+  headObserver.observe(document.head, { childList: true, subtree: true });
 }
 
 function observeRoot(): void {

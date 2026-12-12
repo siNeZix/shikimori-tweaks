@@ -118,6 +118,25 @@ describe("битый ввод ревью", () => {
     expect(parseCssColor(undefined as unknown as string)).toBeNull();
   });
 
+  it("parseCssColor_exponent_overflow_клампит_к_границе", () => {
+    expect(parseCssColor("rgb(1e999, 0, 0)")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+    expect(parseCssColor("rgb(1e308%, 0, 0)")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+    expect(parseCssColor("rgba(0, 0, 0, 1e999%)")).toEqual({ r: 0, g: 0, b: 0, a: 1 });
+    expect(mixColors({ r: 10, g: 0, b: 0, a: 1 }, { r: 200, g: 0, b: 0, a: 1 }, Infinity).r).toBe(10);
+  });
+
+  it("parseCssColor_newline_внутри_rgb_читается", () => {
+    expect(parseCssColor("rgb(255,\n0, 0)")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+    expect(parseCssColor("rgb(255\r\n0 0 / 0.5)")).toEqual({ r: 255, g: 0, b: 0, a: 0.5 });
+  });
+
+  it("isOpaqueEnough_неконечная_альфа_или_порог_безопасны", () => {
+    expect(isOpaqueEnough({ r: 0, g: 0, b: 0, a: Infinity })).toBe(false);
+    expect(isOpaqueEnough({ r: 0, g: 0, b: 0, a: NaN })).toBe(false);
+    expect(isOpaqueEnough({ r: 0, g: 0, b: 0, a: 0.5 }, Infinity)).toBe(true);
+    expect(isOpaqueEnough({ r: 0, g: 0, b: 0, a: 0.5 }, -Infinity)).toBe(true);
+  });
+
   it("mixColors_formatCssColor_не_плодят_NaN", () => {
     const nan = Number.NaN;
     const mixed = mixColors({ r: nan, g: 0, b: 0, a: nan }, { r: 10, g: 20, b: 30, a: 1 }, nan);

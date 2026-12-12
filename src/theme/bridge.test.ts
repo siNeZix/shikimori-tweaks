@@ -177,6 +177,44 @@ describe("ошибки и стоп", () => {
     unsubscribe();
   });
 
+  it("nested_wrapper_со_style_и_правка_textContent_detectCustomCss", async () => {
+    setLightBody();
+    startThemeBridge();
+    expect(getAppearance().customCss).toBe("none");
+    let signalPresent!: () => void;
+    const presentSeen = new Promise<void>((resolve) => { signalPresent = resolve; });
+    const unsubscribe = onAppearanceChange((snapshot) => {
+      if (snapshot.customCss === "present") signalPresent();
+    });
+    const wrapper = document.createElement("div");
+    const style = document.createElement("style");
+    style.textContent =
+      '@import url("https://example.invalid/x.css"); :root { --user-background: none; }';
+    wrapper.appendChild(style);
+    document.head.appendChild(wrapper);
+    await presentSeen;
+    expect(getAppearance().customCss).toBe("present");
+
+    style.textContent = "body { color: rgb(1, 2, 3); }";
+    expect(refreshTheme().customCss).toBe("none");
+    unsubscribe();
+  });
+
+  it("смена_только_officialMode_уведомляет_слушателей", async () => {
+    document.documentElement.setAttribute("data-color-mode", "light");
+    setLightBody();
+    startThemeBridge();
+    let signal!: () => void;
+    const seen = new Promise<void>((resolve) => { signal = resolve; });
+    const unsubscribe = onAppearanceChange((snapshot) => {
+      if (snapshot.officialMode === "dark") signal();
+    });
+    document.documentElement.setAttribute("data-color-mode", "dark");
+    await seen;
+    expect(getAppearance().officialMode).toBe("dark");
+    unsubscribe();
+  });
+
   it("stopThemeBridgeForTests_позволяет_стартовать_заново", () => {
     setLightBody();
     startThemeBridge();

@@ -96,6 +96,36 @@ describe("buildThemeTokens", () => {
     expect(usedFallbackPalette).toBe(true);
   });
 
+  it("buildThemeTokens_fallback_ссылки_нечитаемы_на_сером_возвращает_запас", () => {
+    // bg rgb(175) + #112233: текст проходит, fallback link/hover — нет.
+    const { usedFallbackPalette, tokens } = buildThemeTokens("light", {
+      ...EMPTY_PAINT,
+      background: { r: 175, g: 175, b: 175, a: 1 },
+      text: { r: 17, g: 34, b: 51, a: 1 },
+    });
+    expect(usedFallbackPalette).toBe(true);
+    expect(tokens["--shiki-tw-bg"]).toBe("#ffffff");
+  });
+
+  it("buildThemeTokens_fallback_muted_без_текста_нечитаем_возвращает_запас", () => {
+    const { usedFallbackPalette } = buildThemeTokens("light", {
+      ...EMPTY_PAINT,
+      background: { r: 170, g: 170, b: 170, a: 1 },
+      text: null,
+    });
+    expect(usedFallbackPalette).toBe(true);
+  });
+
+  it("buildThemeTokens_полупрозрачный_текст_не_используется", () => {
+    const { tokens, usedFallbackPalette } = buildThemeTokens("light", {
+      ...EMPTY_PAINT,
+      background: { r: 255, g: 255, b: 255, a: 1 },
+      text: { r: 0, g: 0, b: 0, a: 0.3 },
+    });
+    expect(usedFallbackPalette).toBe(false);
+    expect(tokens["--shiki-tw-text"]).toBe("#112233");
+  });
+
   it("buildThemeTokens_пустой_paint_оставляет_запас", () => {
     const { tokens, usedFallbackPalette } = buildThemeTokens("dark", EMPTY_PAINT);
     expect(usedFallbackPalette).toBe(false);
