@@ -1,2 +1,40 @@
-// Каркас helper UI-стенда.
-export {}
+// Базовая фикстура Playwright: изолированный context, сетевой замок, инъекция userscript.
+import { test as base, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { loadUiTestEnv } from "../env";
+import { injectUserscript, installNetworkLock, type StandRequestLog } from "./network";
+
+export type ShotFn = (name: string) => Promise<void>;
+
+export type UiFixtures = {
+  standPage: Page;
+  shot: ShotFn;
+  networkLog: StandRequestLog[];
+};
+
+export const test = base.extend<UiFixtures>({
+  networkLog: async ({}, use) => {
+    const log: StandRequestLog[] = [];
+    await use(log);
+  },
+  standPage: async ({ browser, networkLog }, use) => {
+    const env = loadUiTestEnv();
+    const context = await browser.newContext();
+    await installNetworkLock(context, { fixturesDir: env.fixturesDir, log: networkLog });
+    await injectUserscript(context, env.userscriptPath);
+    const page = await context.newPage();
+    await page.goto("about:blank");
+    try {
+      await use(page);
+    } finally {
+      await context.close();
+    }
+  },
+  shot: async ({}, use) => {
+    const shot: ShotFn = async () => {
+      throw new Error("capture ещё не реализован");
+    };
+    await use(shot);
+  },
+});
+export { expect };
