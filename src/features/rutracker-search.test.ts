@@ -36,6 +36,13 @@ describe("rutracker-search", () => {
     );
   });
 
+  it("не режет название по косым чертам внутри ромадзи", () => {
+    const h1 = document.createElement("h1");
+    h1.innerHTML =
+      'Fate/stay night <span class="b-separator inline">/</span> Fate/stay night';
+    expect(animeSearchName(h1)).toBe("Fate/stay night");
+  });
+
   it("кодирует запрос в URL трекера", () => {
     expect(rutrackerSearchUrl("Fate/stay night")).toBe(
       "https://rutracker.org/forum/tracker.php?nm=Fate%2Fstay%20night",
@@ -64,14 +71,16 @@ describe("rutracker-search", () => {
   });
 
   it("клик открывает поиск на Rutracker", async () => {
-    mountAnimeHeader();
+    mountAnimeHeader("Fate/stay night");
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     await rutrackerSearch.run();
 
     document.querySelector<HTMLImageElement>("[data-shiki-tw-rutracker]")?.click();
 
     expect(open).toHaveBeenCalledWith(
-      "https://rutracker.org/forum/tracker.php?nm=Re%3AZero%20kara%20Hajimeru%20Isekai%20Seikatsu%204th%20Season",
+      "https://rutracker.org/forum/tracker.php?nm=Fate%2Fstay%20night",
+      "_blank",
+      "noopener",
     );
   });
 
@@ -112,5 +121,46 @@ describe("rutracker-search", () => {
     await vi.waitFor(() => {
       expect(document.querySelector("[data-shiki-tw-rutracker]")).toBeTruthy();
     });
+  });
+
+  it("после внутренней навигации без событий монтирует иконку сама", async () => {
+    mountAnimeHeader();
+    await rutrackerSearch.run();
+    expect(document.querySelector("[data-shiki-tw-rutracker]")).toBeTruthy();
+
+    // Эмуляция Turbolinks-обмена: новый DOM, body.id сменён, событий нет.
+    document.body.id = "animes_show";
+    const headerA = document.querySelector<HTMLElement>("[data-shiki-tw-rutracker]");
+    headerA?.remove();
+    mountAnimeHeader("Mushoku Tensei III");
+    await vi.waitFor(() => {
+      expect(document.querySelector("[data-shiki-tw-rutracker]")).toBeTruthy();
+    });
+
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    document.querySelector<HTMLImageElement>("[data-shiki-tw-rutracker]")?.click();
+    expect(open).toHaveBeenCalledWith(
+      "https://rutracker.org/forum/tracker.php?nm=Mushoku%20Tensei%20III",
+      "_blank",
+      "noopener",
+    );
+  });
+
+  it("на не-аниме иконку не ставит даже при мутациях", async () => {
+    document.body.id = "animes_collection_index";
+    document.body.innerHTML = `
+      <section class="l-page">
+        <header class="head">
+          <h1>Аниме</h1>
+        </header>
+      </section>
+    `;
+    await rutrackerSearch.run();
+
+    // Дождаться доставки MutationObserver (microtask), а не wall-clock.
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(document.querySelector("[data-shiki-tw-rutracker]")).toBeNull();
   });
 });
