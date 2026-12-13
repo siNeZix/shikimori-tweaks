@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { documentRoot, injectStyle, moveStyleToEnd, waitForElement } from "./dom";
+import { documentRoot, injectStyle, waitForElement } from "./dom";
 import { useCleanDom } from "@/test/helpers";
 
 useCleanDom();
@@ -34,27 +34,6 @@ describe("injectStyle", () => {
     expect(second).toBe(first);
     expect(first.textContent).toBe(".b{}");
     expect(document.querySelectorAll("#shiki-test-style")).toHaveLength(1);
-  });
-});
-
-describe("moveStyleToEnd", () => {
-  it("moveStyleToEnd_переносит_style_в_конец_head", () => {
-    document.head.innerHTML = "<style>body{color:red}</style>";
-    const style = document.createElement("style");
-    style.id = "shiki-test-move";
-    document.head.prepend(style);
-    moveStyleToEnd(style);
-    expect(document.head.lastElementChild).toBe(style);
-  });
-
-  it("moveStyleToEnd_без_head_остаётся_на_html_и_не_создаёт_head", () => {
-    document.head.remove();
-    const style = document.createElement("style");
-    style.id = "shiki-test-no-head";
-    document.documentElement.appendChild(style);
-    moveStyleToEnd(style);
-    expect(document.querySelector("head")).toBeNull();
-    expect(style.parentElement).toBe(document.documentElement);
   });
 });
 

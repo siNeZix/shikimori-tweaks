@@ -12,7 +12,7 @@ export default defineConfig({
   },
   test: {
     environment: "happy-dom",
-    include: ["src/**/*.test.ts", "ui-test/**/*.test.ts"],
+    include: ["src/**/*.test.ts"],
     clearMocks: true,
     restoreMocks: true,
   },

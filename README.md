@@ -47,20 +47,6 @@ HTML-снимки реальных страниц для отладки держ
 | `npm run preview` | Превью production-сборки |
 | `npm run release:patch\|minor\|major` | typecheck + test → bump версии, коммит и тег `vX.Y.Z` |
 
-## Совместимость с кастомным CSS и темами Шикимори
-
-Слой темы (`src/theme/`) подстраивает оформление твикера под штатную тему сайта и под кастомный CSS профиля (темы вроде Material Dark): панель настроек и будущие фичи берут цвета и шрифты из токенов `--shiki-tw-*`, а не выбирают палитру по `html[data-color-mode]`. Мост (`startThemeBridge` в `src/theme/bridge.ts`) запускается до фич, ставит маркеры `data-shiki-tw-scheme` / `data-shiki-tw-custom` / `data-shiki-tw-ready` на `<html>` и таблицу токенов `#shiki-tw-tokens`, пересчитывает их при появлении `<head>`, вставке/удалении/правке чужого `<style>`/`<link>` (в т.ч. вложенного) с отложенными повторами 50/250/1000 мс для позднего `@import`, смене `data-color-mode` и переходе Turbolinks.
-
-Фичи со своим UI: корень помечают `markThemeRoot()` (класс `shiki-tw-root` — сам по себе без CSS), стили вставляют через `injectThemedStyle(STYLE_ID, isolationCss("#" + ROOT_ID) + css)` — именно `isolationCss` даёт сброс наследования и force-блок для этого селектора; `STYLE_ID` и `ROOT_ID` разные (у панели: `shikimori-tweaks-settings-style` и `shikimori-tweaks-settings`), в `isolationCss` идёт id корня UI. Свои цвета берут только из `var(--shiki-tw-*, <fallback>)`. Правило — в `AGENTS.md`, раздел про слой темы.
-
-Проверка без живого профиля: переключатель «Тема preview» в начале `preview.html` (режимы «Светлая», «Тёмная», «Кастомная тёмная»).
-
-При провале контраста собранной пары `buildThemeTokens` сразу отдаёт запасную палитру — поэтому force-режим `shiki-tw-force` на `<html>` в обычном проходе почти не включается: это страховка на случай, если собранная пара всё же слаба при прямом вызове API. Когда включён, цвета и шрифт форсятся `!important` только внутри корней твикера. Чужие темы не отключаются и не перекрашиваются.
-
-## UI-стенд
-
-Локальные Playwright-скриншоты UI без живого сайта: `npm run test:ui:install` один раз, затем `npm run test:ui`. Галерея кадров — `ui-test/output/screenshots/index.html`. Команды: `test:ui` (полный прогон, валит при дыре каталога), `test:ui:headed`, `test:ui:parallel`, `test:ui:list`, `test:ui:gallery`, `test:ui:stand`. Детали и каталог поверхностей: [docs/UI_TESTS.md](docs/UI_TESTS.md).
-
 ## Архитектура
 
 ```
@@ -73,7 +59,6 @@ src/
 
 - `run-at: document-start`. На этом этапе `<head>`/`<body>` ещё нет: стили вешаются в `document.head ?? document.documentElement`.
 - Фичи изолированы: ошибка одной не роняет остальные.
-- Слой темы стартует до фич: `startThemeBridge()` в `main.ts`, см. раздел «Совместимость с кастомным CSS и темами Шикимори».
 - Страница определяется по `body.id`: `dashboards_show`, `animes_collection_index`, `animes_show`.
 - Match: `https://shikimori.io/*`.
 

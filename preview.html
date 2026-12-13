@@ -53,29 +53,6 @@
     </style>
   </head>
   <body id="dashboards_show" class="p-dashboards p-dashboards-show">
-    <div
-      class="preview-theme-switcher"
-      style="
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        padding: 8px 16px;
-        border-bottom: 1px solid currentColor;
-        font-family: sans-serif;
-        font-size: 13px;
-      "
-    >
-      <span>Тема preview:</span>
-      <button type="button" data-preview-theme="light">Светлая</button>
-      <button type="button" data-preview-theme="dark">Тёмная</button>
-      <button type="button" data-preview-theme="custom-dark">
-        Кастомная тёмная
-      </button>
-      <span>
-        Кастомная тёмная при светлом <code>data-color-mode</code> показывает, как
-        слой темы определяет тёмную схему по фону.
-      </span>
-    </div>
     <header class="l-top_menu-v2">Шикимори — preview</header>
     <section class="l-page" role="main">
       <div class="l-content">
@@ -91,37 +68,5 @@
         </div>
       </footer>
     </section>
-    <script>
-      (function () {
-        var CUSTOM_CSS_ID = "preview-custom-css";
-        function applyMode(mode) {
-          var html = document.documentElement;
-          var existing = document.getElementById(CUSTOM_CSS_ID);
-          if (existing) existing.remove();
-          if (mode === "dark") {
-            html.setAttribute("data-color-mode", "dark");
-          } else {
-            html.setAttribute("data-color-mode", "light");
-          }
-          if (mode === "custom-dark") {
-            var style = document.createElement("style");
-            style.id = CUSTOM_CSS_ID;
-            style.textContent =
-              "/* @import url('https://example.invalid/theme.css'); */\n" +
-              ":root { --user-cover: url(); --user-background: none; }\n" +
-              "body { background: #121212; color: #eeeeee; font-family: Roboto, sans-serif; }\n" +
-              "html { background: #121212; color: #eeeeee; }";
-            (document.head || html).appendChild(style);
-          }
-        }
-        document
-          .querySelectorAll("[data-preview-theme]")
-          .forEach(function (button) {
-            button.addEventListener("click", function () {
-              applyMode(button.getAttribute("data-preview-theme"));
-            });
-          });
-      })();
-    </script>
   </body>
 </html>

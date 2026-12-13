@@ -1,16 +1,10 @@
 import { isShikimoriHost } from "@/utils/host";
 import { runFeatures } from "@/features";
-import { startThemeBridge } from "@/theme";
 import { version } from "../package.json";
 
 function bootstrap(): void {
   console.info(`[shikimori-tweaks] v${version}`);
   runFeatures();
-}
-
-function startAll(): void {
-  startThemeBridge();
-  bootstrap();
 }
 
 /** document-start может прийти раньше, чем парсер создаст <html>. */
@@ -44,6 +38,6 @@ function whenBody(run: () => void): void {
 
 if (isShikimoriHost()) {
   whenDocumentElement(() => {
-    whenBody(startAll);
+    whenBody(bootstrap);
   });
 }

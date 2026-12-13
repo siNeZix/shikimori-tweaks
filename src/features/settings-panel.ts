@@ -1,6 +1,5 @@
 import type { Feature } from "./types";
-import { waitForElement } from "@/utils/dom";
-import { injectThemedStyle, isolationCss, markThemeRoot } from "@/theme";
+import { injectStyle, waitForElement } from "@/utils/dom";
 import {
   SETTING_META,
   getSettings,
@@ -39,17 +38,43 @@ function formatCount(visible: number, total: number, filtered: boolean): string 
 }
 
 function injectSettingsStyles(): void {
-  injectThemedStyle(
-    STYLE_ID,
-    isolationCss("#" + ROOT_ID) +
-      `
+  injectStyle(
+    `
 #${ROOT_ID} {
+  --shiki-tw-bg: #ffffff;
+  --shiki-tw-bg-soft: #f5f7f9;
+  --shiki-tw-head: var(--headline-background-color, #e8ebef);
+  --shiki-tw-border: var(--headline-border-color, #d8dde4);
+  --shiki-tw-text: var(--headline-color, #123);
+  --shiki-tw-muted: #7b8084;
+  --shiki-tw-link: var(--link-color, #176093);
+  --shiki-tw-link-hover: var(--link-hover-color, #dd5202);
+  --shiki-tw-shadow: 0 8px 24px rgba(18, 32, 48, 0.18);
+  --shiki-tw-switch: #c5ced6;
   --shiki-tw-row-h: 2.15rem;
   display: inline-block;
   position: relative;
   vertical-align: baseline;
-  font-family: var(--shiki-tw-font, "Helvetica Neue", Arial, Verdana, sans-serif);
-  color: var(--shiki-tw-text, #112233);
+  font-family: var(--font-main, "Helvetica Neue", Arial, Verdana, sans-serif);
+  color: var(--shiki-tw-text);
+}
+
+html[data-color-mode="dark"] #${ROOT_ID},
+html[data-color-mode=dark] #${ROOT_ID} {
+  --shiki-tw-bg: #2b3036;
+  --shiki-tw-bg-soft: #24292e;
+  --shiki-tw-head: #343b42;
+  --shiki-tw-border: #3f474f;
+  --shiki-tw-text: #e6eaee;
+  --shiki-tw-muted: #9aa3ab;
+  --shiki-tw-link: #7eb6e0;
+  --shiki-tw-link-hover: #f0a15a;
+  --shiki-tw-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shiki-tw-switch: #4a535c;
+}
+
+#${ROOT_ID} * {
+  box-sizing: border-box;
 }
 
 #${ROOT_ID} .shiki-tw-trigger {
@@ -59,7 +84,7 @@ function injectSettingsStyles(): void {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--shiki-tw-link, #176093);
+  color: var(--shiki-tw-link);
   font: bold 11px "Trebuchet MS", tahoma, arial, verdana;
   line-height: normal;
   cursor: pointer;
@@ -75,13 +100,13 @@ function injectSettingsStyles(): void {
 
 @media (hover: hover) {
   #${ROOT_ID} .shiki-tw-trigger:hover {
-    color: var(--shiki-tw-link-hover, #dd5202);
+    color: var(--shiki-tw-link-hover);
     text-decoration: underline;
   }
 }
 
 #${ROOT_ID} .shiki-tw-trigger:active {
-  color: var(--shiki-tw-link-active, #ff0202);
+  color: var(--link-active-color, #ff0202);
 }
 
 #${ROOT_ID} .shiki-tw-panel {
@@ -95,10 +120,10 @@ function injectSettingsStyles(): void {
   width: min(20rem, calc(100vw - 24px));
   max-height: min(72vh, 32rem);
   overflow: hidden;
-  border: 1px solid var(--shiki-tw-border, #d8dde4);
-  background: var(--shiki-tw-bg, #ffffff);
-  box-shadow: var(--shiki-tw-shadow, 0 8px 24px rgba(18, 32, 48, 0.18));
-  color: var(--shiki-tw-text, #112233);
+  border: 1px solid var(--shiki-tw-border);
+  background: var(--shiki-tw-bg);
+  box-shadow: var(--shiki-tw-shadow);
+  color: var(--shiki-tw-text);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -124,18 +149,8 @@ function injectSettingsStyles(): void {
 #${ROOT_ID} .shiki-tw-head {
   flex-shrink: 0;
   padding: 8px 10px 10px;
-  border-bottom: 1px solid var(--shiki-tw-border, #d8dde4);
-  background: var(--shiki-tw-head, #e8ebef);
-}
-
-html.shiki-tw-force #${ROOT_ID} .shiki-tw-panel {
-  background: var(--shiki-tw-bg, #ffffff) !important;
-  border-color: var(--shiki-tw-border, #d8dde4) !important;
-}
-
-html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
-  background: var(--shiki-tw-head, #e8ebef) !important;
-  border-color: var(--shiki-tw-border, #d8dde4) !important;
+  border-bottom: 1px solid var(--shiki-tw-border);
+  background: var(--shiki-tw-head);
 }
 
 #${ROOT_ID} .shiki-tw-title-row {
@@ -148,11 +163,11 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
 
 #${ROOT_ID} .shiki-tw-title {
   margin: 0;
-  font-family: var(--shiki-tw-font-alt, "Open Sans", "Helvetica Neue", Arial, sans-serif);
+  font-family: var(--font-alt, "Open Sans", "Helvetica Neue", Arial, sans-serif);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.2;
-  color: var(--shiki-tw-text, #112233);
+  color: var(--shiki-tw-text);
 }
 
 #${ROOT_ID} .shiki-tw-head-end {
@@ -164,7 +179,7 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
 
 #${ROOT_ID} .shiki-tw-count {
   font-size: 11px;
-  color: var(--shiki-tw-muted, #7b8084);
+  color: var(--shiki-tw-muted);
   white-space: nowrap;
 }
 
@@ -179,13 +194,13 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--shiki-tw-muted, #7b8084);
+  color: var(--shiki-tw-muted);
   cursor: pointer;
 }
 
 #${ROOT_ID} .shiki-tw-close:focus-visible,
 #${ROOT_ID} .shiki-tw-close:hover {
-  color: var(--shiki-tw-link-hover, #dd5202);
+  color: var(--shiki-tw-link-hover);
 }
 
 #${ROOT_ID} .shiki-tw-search {
@@ -198,7 +213,7 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
   position: absolute;
   left: 8px;
   display: flex;
-  color: var(--shiki-tw-muted, #7b8084);
+  color: var(--shiki-tw-muted);
   pointer-events: none;
 }
 
@@ -206,17 +221,22 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
   width: 100%;
   margin: 0;
   padding: 6px 8px 6px 28px;
-  border: 1px solid var(--shiki-tw-border, #d8dde4);
-  background: var(--shiki-tw-bg, #ffffff);
-  color: var(--shiki-tw-text, #112233);
+  border: 1px solid #999;
+  background: var(--shiki-tw-bg);
+  color: var(--shiki-tw-text);
   font: inherit;
   font-size: 13px;
   line-height: 1.3;
   outline: none;
 }
 
+html[data-color-mode="dark"] #${ROOT_ID} .shiki-tw-search-input,
+html[data-color-mode=dark] #${ROOT_ID} .shiki-tw-search-input {
+  border-color: var(--shiki-tw-border);
+}
+
 #${ROOT_ID} .shiki-tw-search-input:focus {
-  border-color: var(--shiki-tw-focus, #1d78b7);
+  border-color: #1d78b7;
 }
 
 #${ROOT_ID} .shiki-tw-body {
@@ -240,10 +260,10 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
 #${ROOT_ID} .shiki-tw-group-title {
   margin: 0 0 4px;
   padding: 4px 6px;
-  font-family: var(--shiki-tw-font-alt, "Open Sans", "Helvetica Neue", Arial, sans-serif);
+  font-family: var(--font-alt, "Open Sans", "Helvetica Neue", Arial, sans-serif);
   font-size: 12px;
   font-weight: 600;
-  color: var(--shiki-tw-muted, #7b8084);
+  color: var(--shiki-tw-muted);
 }
 
 #${ROOT_ID} .shiki-tw-list {
@@ -252,14 +272,14 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--shiki-tw-border, #d8dde4);
-  background: var(--shiki-tw-border, #d8dde4);
+  border: 1px solid var(--shiki-tw-border);
+  background: var(--shiki-tw-border);
 }
 
 #${ROOT_ID} .shiki-tw-item {
   margin: 0;
   padding: 0;
-  background: var(--shiki-tw-bg-soft, #f5f7f9);
+  background: var(--shiki-tw-bg-soft);
   list-style: none;
 }
 
@@ -268,7 +288,7 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: var(--shiki-tw-row-h, 2.15rem);
+  min-height: var(--shiki-tw-row-h);
   padding: 6px 8px;
   margin: 0;
   cursor: pointer;
@@ -278,7 +298,7 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: var(--shiki-tw-text, #112233);
+  color: var(--shiki-tw-text);
   line-height: 1.25;
 }
 
@@ -286,7 +306,7 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
   display: block;
   margin-top: 2px;
   font-size: 11px;
-  color: var(--shiki-tw-muted, #7b8084);
+  color: var(--shiki-tw-muted);
   line-height: 1.3;
 }
 
@@ -311,7 +331,7 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: var(--shiki-tw-switch, #c5ced6);
+  background: var(--shiki-tw-switch);
   pointer-events: none;
 }
 
@@ -323,13 +343,13 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--shiki-tw-switch-knob, #ffffff);
+  background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
   transition: transform 0.15s ease;
 }
 
 #${ROOT_ID} .shiki-tw-switch input:checked + span {
-  background: var(--shiki-tw-switch-on, #4b80c0);
+  background: #4b80c0;
 }
 
 #${ROOT_ID} .shiki-tw-switch input:checked + span::after {
@@ -339,7 +359,7 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
 #${ROOT_ID} .shiki-tw-empty {
   margin: 12px 4px;
   font-size: 12px;
-  color: var(--shiki-tw-muted, #7b8084);
+  color: var(--shiki-tw-muted);
   text-align: center;
   line-height: 1.4;
 }
@@ -347,14 +367,14 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
 #${ROOT_ID} .shiki-tw-foot {
   flex-shrink: 0;
   padding: 6px 10px 8px;
-  border-top: 1px solid var(--shiki-tw-border, #d8dde4);
-  background: var(--shiki-tw-bg, #ffffff);
+  border-top: 1px solid var(--shiki-tw-border);
+  background: var(--shiki-tw-bg);
 }
 
 #${ROOT_ID} .shiki-tw-version {
   margin: 0;
   font-size: 11px;
-  color: var(--shiki-tw-muted, #7b8084);
+  color: var(--shiki-tw-muted);
 }
 
 @media (max-width: 767px) {
@@ -372,6 +392,7 @@ html.shiki-tw-force #${ROOT_ID} .shiki-tw-head {
   }
 }
 `,
+    STYLE_ID,
   );
 }
 
@@ -453,7 +474,6 @@ function mountSettingsPanel(): void {
 
   const root = document.createElement("div");
   root.id = ROOT_ID;
-  markThemeRoot(root);
 
   const panel = document.createElement("div");
   panel.id = `${ROOT_ID}-panel`;

@@ -10,7 +10,3 @@ Thumbs.db
 
 # Снимки страниц shikimori.io для локального разбора вёрстки
 refs/
-
-# Артефакты UI-стенда
-ui-test/output/
-ui-test/.runtime/
